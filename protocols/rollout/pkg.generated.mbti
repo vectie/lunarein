@@ -13,17 +13,18 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RolloutProtocolError {
   UnsupportedVersion
   InvalidLimit
   EmptyPrompt
-  InvalidPromptToken(index~ : Int)
+  InvalidPromptToken(index~ : Int32)
   EmptyRolloutSlots
   TooManyRolloutSlots
   InvalidSelectionPolicy
-  DuplicateRolloutId(index~ : Int)
-  DuplicateSamplingIdentity(index~ : Int)
-  InvalidSlotIndex(index~ : Int)
+  DuplicateRolloutId(index~ : Int32)
+  DuplicateSamplingIdentity(index~ : Int32)
+  InvalidSlotIndex(index~ : Int32)
   UnknownRollout
   RequestIdentityMismatch
   GroupIdentityMismatch
@@ -32,47 +33,50 @@ pub(all) suberror RolloutProtocolError {
   SamplingIdentityMismatch
   PromptMismatch
   ResponseTooLong
-  ResponseTokenOutOfRange(index~ : Int)
+  ResponseTokenOutOfRange(index~ : Int32)
   TerminalMismatch
   IneligibleForScoring
   NoTrainableTokens
   ScoreIdentityMismatch
   ScoreLengthMismatch
-  InvalidScoreLogProbability(index~ : Int)
-  ScoreOriginMismatch(index~ : Int)
+  InvalidScoreLogProbability(index~ : Int32)
+  ScoreOriginMismatch(index~ : Int32)
   ScoreTargetMismatch
   Reward(@reward.RewardError)
   Trajectory(@trajectory.TrajectoryError)
-} derive(Eq, @debug.Debug)
+}
 pub fn RolloutProtocolError::equal(Self, Self) -> Bool
 pub fn RolloutProtocolError::not_equal(Self, Self) -> Bool
 pub fn RolloutProtocolError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CancellationReason {
   GroupSatisfied
   Superseded
   OperatorRequested
-} derive(Eq, @debug.Debug)
+}
 pub fn CancellationReason::equal(Self, Self) -> Bool
 pub fn CancellationReason::not_equal(Self, Self) -> Bool
 pub fn CancellationReason::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FailureClass {
   InvalidRequest
   RuntimeUnavailable
   ResourceExhausted
   InternalFailure
-} derive(Eq, @debug.Debug)
+}
 pub fn FailureClass::equal(Self, Self) -> Bool
 pub fn FailureClass::not_equal(Self, Self) -> Bool
 pub fn FailureClass::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PartialReason {
   ResponseTokenLimit
   DeadlineReached
   EnvironmentEnded
-} derive(Eq, @debug.Debug)
+}
 pub fn PartialReason::equal(Self, Self) -> Bool
 pub fn PartialReason::not_equal(Self, Self) -> Bool
 pub fn PartialReason::to_repr(Self) -> @debug.Repr
@@ -85,32 +89,34 @@ pub fn RolloutGroupRequest::dataset(Self) -> @experiment.DatasetIdentity
 pub fn RolloutGroupRequest::experiment(Self) -> @experiment.ExperimentIdentity
 pub fn RolloutGroupRequest::group_id(Self) -> @identity.GroupId
 pub fn RolloutGroupRequest::limits(Self) -> RolloutLimits
-pub fn RolloutGroupRequest::new(protocol_version~ : @version.ProtocolVersion, request_id~ : RolloutRequestId, experiment~ : @experiment.ExperimentIdentity, dataset~ : @experiment.DatasetIdentity, group_id~ : @identity.GroupId, actor~ : @identity.PolicyGeneration, tokenizer~ : @experiment.TokenizerIdentity, limits~ : RolloutLimits, selection~ : RolloutSelectionPolicy, prompt_tokens~ : ArrayView[Int], slots~ : ArrayView[RolloutSlot]) -> Self raise RolloutProtocolError
-pub fn RolloutGroupRequest::prompt_length(Self) -> Int
-pub fn RolloutGroupRequest::prompt_token_at(Self, Int) -> Int raise RolloutProtocolError
+pub fn RolloutGroupRequest::new(protocol_version~ : @version.ProtocolVersion, request_id~ : RolloutRequestId, experiment~ : @experiment.ExperimentIdentity, dataset~ : @experiment.DatasetIdentity, group_id~ : @identity.GroupId, actor~ : @identity.PolicyGeneration, tokenizer~ : @experiment.TokenizerIdentity, limits~ : RolloutLimits, selection~ : RolloutSelectionPolicy, prompt_tokens~ : ArrayView[Int32], slots~ : ArrayView[RolloutSlot]) -> Self raise RolloutProtocolError
+pub fn RolloutGroupRequest::prompt_length(Self) -> Int32
+pub fn RolloutGroupRequest::prompt_token_at(Self, Int32) -> Int32 raise RolloutProtocolError
 pub fn RolloutGroupRequest::protocol_version(Self) -> @version.ProtocolVersion
 pub fn RolloutGroupRequest::request_id(Self) -> RolloutRequestId
-pub fn RolloutGroupRequest::rollout_count(Self) -> Int
+pub fn RolloutGroupRequest::rollout_count(Self) -> Int32
 pub fn RolloutGroupRequest::selection(Self) -> RolloutSelectionPolicy
-pub fn RolloutGroupRequest::slot_at(Self, Int) -> RolloutSlot raise RolloutProtocolError
-pub fn RolloutGroupRequest::slot_index_for_rollout(Self, @identity.RolloutId) -> Int?
+pub fn RolloutGroupRequest::slot_at(Self, Int32) -> RolloutSlot raise RolloutProtocolError
+pub fn RolloutGroupRequest::slot_index_for_rollout(Self, @identity.RolloutId) -> Int32?
 pub fn RolloutGroupRequest::tokenizer(Self) -> @experiment.TokenizerIdentity
 
+#derive(Eq, @debug.Debug)
 pub struct RolloutLimits {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn RolloutLimits::equal(Self, Self) -> Bool
-pub fn RolloutLimits::maximum_prompt_tokens(Self) -> Int
-pub fn RolloutLimits::maximum_response_tokens(Self) -> Int
-pub fn RolloutLimits::maximum_rollouts(Self) -> Int
-pub fn RolloutLimits::maximum_token_id(Self) -> Int
-pub fn RolloutLimits::new(maximum_rollouts~ : Int, maximum_prompt_tokens~ : Int, maximum_response_tokens~ : Int, maximum_token_id~ : Int) -> Self raise RolloutProtocolError
+pub fn RolloutLimits::maximum_prompt_tokens(Self) -> Int32
+pub fn RolloutLimits::maximum_response_tokens(Self) -> Int32
+pub fn RolloutLimits::maximum_rollouts(Self) -> Int32
+pub fn RolloutLimits::maximum_token_id(Self) -> Int32
+pub fn RolloutLimits::new(maximum_rollouts~ : Int32, maximum_prompt_tokens~ : Int32, maximum_response_tokens~ : Int32, maximum_token_id~ : Int32) -> Self raise RolloutProtocolError
 pub fn RolloutLimits::not_equal(Self, Self) -> Bool
 pub fn RolloutLimits::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct RolloutRequestId {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn RolloutRequestId::digest(Self) -> @identity.Sha256Digest
 pub fn RolloutRequestId::equal(Self, Self) -> Bool
 pub fn RolloutRequestId::new(@identity.Sha256Digest) -> Self
@@ -129,18 +135,20 @@ pub fn RolloutResponse::terminal(Self) -> RolloutTerminalEvidence
 pub fn RolloutResponse::tokenizer(Self) -> @experiment.TokenizerIdentity
 pub fn RolloutResponse::trajectory(Self) -> @trajectory.Trajectory
 
+#derive(Eq, @debug.Debug)
 pub struct RolloutSelectionPolicy {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn RolloutSelectionPolicy::equal(Self, Self) -> Bool
-pub fn RolloutSelectionPolicy::minimum_usable(Self) -> Int
-pub fn RolloutSelectionPolicy::new(Int) -> Self raise RolloutProtocolError
+pub fn RolloutSelectionPolicy::minimum_usable(Self) -> Int32
+pub fn RolloutSelectionPolicy::new(Int32) -> Self raise RolloutProtocolError
 pub fn RolloutSelectionPolicy::not_equal(Self, Self) -> Bool
 pub fn RolloutSelectionPolicy::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct RolloutSlot {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn RolloutSlot::equal(Self, Self) -> Bool
 pub fn RolloutSlot::new(rollout_id~ : @identity.RolloutId, sampling~ : SamplingIdentity) -> Self
 pub fn RolloutSlot::not_equal(Self, Self) -> Bool
@@ -148,19 +156,21 @@ pub fn RolloutSlot::rollout_id(Self) -> @identity.RolloutId
 pub fn RolloutSlot::sampling(Self) -> SamplingIdentity
 pub fn RolloutSlot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RolloutTerminalEvidence {
   Complete
   Partial(PartialReason)
   Cancelled(CancellationReason)
   Failed(FailureClass)
-} derive(Eq, @debug.Debug)
+}
 pub fn RolloutTerminalEvidence::equal(Self, Self) -> Bool
 pub fn RolloutTerminalEvidence::not_equal(Self, Self) -> Bool
 pub fn RolloutTerminalEvidence::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct SamplingIdentity {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn SamplingIdentity::equal(Self, Self) -> Bool
 pub fn SamplingIdentity::new(plan_digest~ : @identity.Sha256Digest, seed~ : UInt64) -> Self
 pub fn SamplingIdentity::not_equal(Self, Self) -> Bool
@@ -168,19 +178,21 @@ pub fn SamplingIdentity::plan_digest(Self) -> @identity.Sha256Digest
 pub fn SamplingIdentity::seed(Self) -> UInt64
 pub fn SamplingIdentity::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ScoreRequestId {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ScoreRequestId::digest(Self) -> @identity.Sha256Digest
 pub fn ScoreRequestId::equal(Self, Self) -> Bool
 pub fn ScoreRequestId::new(@identity.Sha256Digest) -> Self
 pub fn ScoreRequestId::not_equal(Self, Self) -> Bool
 pub fn ScoreRequestId::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ScoreTarget {
   Policy(@identity.PolicyGeneration)
   Reference(@identity.Sha256Digest)
-} derive(Eq, @debug.Debug)
+}
 pub fn ScoreTarget::equal(Self, Self) -> Bool
 pub fn ScoreTarget::not_equal(Self, Self) -> Bool
 pub fn ScoreTarget::to_repr(Self) -> @debug.Repr
@@ -196,8 +208,8 @@ pub fn TeacherScoreEvidence::request_id(Self) -> ScoreRequestId
 pub fn TeacherScoreEvidence::rollout_id(Self) -> @identity.RolloutId
 pub fn TeacherScoreEvidence::source_actor(Self) -> @identity.PolicyGeneration
 pub fn TeacherScoreEvidence::target(Self) -> ScoreTarget
-pub fn TeacherScoreEvidence::token_count(Self) -> Int
-pub fn TeacherScoreEvidence::token_score_at(Self, Int) -> TeacherTokenScore raise RolloutProtocolError
+pub fn TeacherScoreEvidence::token_count(Self) -> Int32
+pub fn TeacherScoreEvidence::token_score_at(Self, Int32) -> TeacherTokenScore raise RolloutProtocolError
 pub fn TeacherScoreEvidence::tokenizer(Self) -> @experiment.TokenizerIdentity
 
 pub struct TeacherScoreRequest {
@@ -209,9 +221,10 @@ pub fn TeacherScoreRequest::request_id(Self) -> ScoreRequestId
 pub fn TeacherScoreRequest::rollout(Self) -> RolloutResponse
 pub fn TeacherScoreRequest::target(Self) -> ScoreTarget
 
+#derive(Eq, @debug.Debug)
 pub struct TeacherTokenScore {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TeacherTokenScore::environment() -> Self
 pub fn TeacherTokenScore::equal(Self, Self) -> Bool
 pub fn TeacherTokenScore::is_scored(Self) -> Bool

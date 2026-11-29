@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RewardError {
   NonFiniteScalarReward
   TokenRewardLengthMismatch
@@ -9,14 +10,15 @@ pub(all) suberror RewardError {
   IneligibleTerminal
   InvalidIndex(index~ : Int32)
   Trajectory(@trajectory.TrajectoryError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A content identity for the exact reward definition that emitted evidence.
 /// It may identify a model, verifier, or deterministic rule bundle.
+#derive(Debug, Eq)
 pub struct RewardSourceId {
   priv digest : @identity.Sha256Digest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RewardSourceId::new(digest : @identity.Sha256Digest) -> Self {

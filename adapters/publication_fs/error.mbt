@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PublicationFsOperation {
   Open
   InspectExisting
   WriteChunk
   Publish
   Cleanup
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PublicationFsError {
   Closed
   InvalidDigestEncoding
@@ -18,7 +20,7 @@ pub(all) suberror PublicationFsError {
   PhysicalTargetConflict
   NativeFailure(operation~ : PublicationFsOperation, status~ : Int32)
   Protocol(@publication.PublicationError)
-} derive(Debug, Eq)
+}
 
 ///|
 fn fail_native(

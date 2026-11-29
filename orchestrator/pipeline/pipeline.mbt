@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PipelineError {
   InvalidCapacity
   InvalidState(expected~ : PipelineState, actual~ : PipelineState)
@@ -15,14 +16,15 @@ pub(all) suberror PipelineError {
   InvalidCheckpoint
   Cycle(@cycle.CycleError)
   Staleness(@staleness.StalenessError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PipelineState {
   Accepting
   Draining
   Drained
-} derive(Debug, Eq)
+}
 
 ///|
 /// The sole bounded owner of multiple canonical update cycles. Sync and async

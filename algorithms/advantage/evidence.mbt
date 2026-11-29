@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror AdvantageError {
   InvalidDiscount
   InvalidTraceDecay
@@ -22,7 +23,7 @@ pub(all) suberror AdvantageError {
   InvalidIndex(index~ : Int32)
   Reward(@reward.RewardError)
   Trajectory(@trajectory.TrajectoryError)
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AdvantageEvidence {

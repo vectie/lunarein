@@ -1,35 +1,39 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PartialReason {
   ResponseTokenLimit
   DeadlineReached
   EnvironmentEnded
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CancellationReason {
   GroupSatisfied
   Superseded
   OperatorRequested
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum FailureClass {
   InvalidRequest
   RuntimeUnavailable
   ResourceExhausted
   InternalFailure
-} derive(Debug, Eq)
+}
 
 ///|
 /// Terminal evidence distinguishes usable partial output from cancellation or
 /// failure. A cancelled response can retain partial tokens but cannot be
 /// relabeled as completed evidence.
+#derive(Debug, Eq)
 pub(all) enum RolloutTerminalEvidence {
   Complete
   Partial(PartialReason)
   Cancelled(CancellationReason)
   Failed(FailureClass)
-} derive(Debug, Eq)
+}
 
 ///|
 fn terminal_matches(

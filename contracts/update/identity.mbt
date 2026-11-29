@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror UpdateError {
   InvalidBatchId
   InvalidStepId
@@ -16,13 +17,14 @@ pub(all) suberror UpdateError {
   NonFiniteMeanLoss
   NonFiniteTrainingTarget(index~ : Int32)
   NonzeroEnvironmentTarget(index~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct TrainingBatchId {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TrainingBatchId::new(value : UInt64) -> Self raise UpdateError {
@@ -38,10 +40,11 @@ pub fn TrainingBatchId::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct OptimizerStepId {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn OptimizerStepId::new(value : UInt64) -> Self raise UpdateError {

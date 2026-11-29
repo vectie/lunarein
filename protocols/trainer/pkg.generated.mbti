@@ -10,6 +10,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TrainerProtocolError {
   InvalidRequestId
   InvalidState(expected~ : TrainerState, actual~ : TrainerState)
@@ -17,29 +18,31 @@ pub(all) suberror TrainerProtocolError {
   PolicyMismatch
   CandidateMismatch
   UnsupportedVersion
-} derive(Eq, @debug.Debug)
+}
 pub fn TrainerProtocolError::equal(Self, Self) -> Bool
 pub fn TrainerProtocolError::not_equal(Self, Self) -> Bool
 pub fn TrainerProtocolError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum TrainerFailure {
   BackendUnavailable
   ResourceExhausted
   NumericalFailure
   Cancelled
-} derive(Eq, @debug.Debug)
+}
 pub fn TrainerFailure::equal(Self, Self) -> Bool
 pub fn TrainerFailure::not_equal(Self, Self) -> Bool
 pub fn TrainerFailure::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TrainerState {
   Prepared
   Dispatched
   ResultAccepted
   Completed
   Failed
-} derive(Eq, @debug.Debug)
+}
 pub fn TrainerState::equal(Self, Self) -> Bool
 pub fn TrainerState::not_equal(Self, Self) -> Bool
 pub fn TrainerState::to_repr(Self) -> @debug.Repr
@@ -74,9 +77,10 @@ pub fn TrainingRequest::new(id~ : TrainingRequestId, batch~ : @update.TrainingBa
 pub fn TrainingRequest::new_versioned(version~ : @version.ProtocolVersion, id~ : TrainingRequestId, batch~ : @update.TrainingBatch) -> Self raise TrainerProtocolError
 pub fn TrainingRequest::version(Self) -> @version.ProtocolVersion
 
+#derive(Eq, @debug.Debug)
 pub struct TrainingRequestId {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TrainingRequestId::equal(Self, Self) -> Bool
 pub fn TrainingRequestId::new(UInt64) -> Self raise TrainerProtocolError
 pub fn TrainingRequestId::not_equal(Self, Self) -> Bool

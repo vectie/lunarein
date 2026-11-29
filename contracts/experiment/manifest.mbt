@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub struct ExperimentManifest {
   priv identity : ExperimentIdentity
   priv actor : @identity.PolicyGeneration
@@ -7,7 +8,7 @@ pub struct ExperimentManifest {
   priv tokenizer : TokenizerIdentity
   priv algorithm : AlgorithmIdentity
   priv limits : ExperimentLimits
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ExperimentManifest::new(

@@ -10,6 +10,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror UpdateError {
   InvalidBatchId
   InvalidStepId
@@ -25,9 +26,9 @@ pub(all) suberror UpdateError {
   CandidateDigestMismatch
   StepTokenMismatch
   NonFiniteMeanLoss
-  NonFiniteTrainingTarget(index~ : Int)
-  NonzeroEnvironmentTarget(index~ : Int)
-} derive(Eq, @debug.Debug)
+  NonFiniteTrainingTarget(index~ : Int32)
+  NonzeroEnvironmentTarget(index~ : Int32)
+}
 pub fn UpdateError::equal(Self, Self) -> Bool
 pub fn UpdateError::not_equal(Self, Self) -> Bool
 pub fn UpdateError::to_repr(Self) -> @debug.Repr
@@ -48,16 +49,17 @@ pub struct OptimizerStepEvidence {
 pub fn OptimizerStepEvidence::batch_id(Self) -> TrainingBatchId
 pub fn OptimizerStepEvidence::candidate_digest(Self) -> @identity.Sha256Digest
 pub fn OptimizerStepEvidence::mean_loss(Self) -> Double
-pub fn OptimizerStepEvidence::new(step_id~ : OptimizerStepId, batch~ : TrainingBatch, candidate~ : CandidatePolicy, optimizer_state_digest~ : @identity.Sha256Digest, trained_token_count~ : Int, mean_loss~ : Double) -> Self raise UpdateError
+pub fn OptimizerStepEvidence::new(step_id~ : OptimizerStepId, batch~ : TrainingBatch, candidate~ : CandidatePolicy, optimizer_state_digest~ : @identity.Sha256Digest, trained_token_count~ : Int32, mean_loss~ : Double) -> Self raise UpdateError
 pub fn OptimizerStepEvidence::optimizer_state_digest(Self) -> @identity.Sha256Digest
 pub fn OptimizerStepEvidence::parent(Self) -> @identity.PolicyGeneration
 pub fn OptimizerStepEvidence::step_id(Self) -> OptimizerStepId
 pub fn OptimizerStepEvidence::target(Self) -> @identity.PolicyGeneration
-pub fn OptimizerStepEvidence::trained_token_count(Self) -> Int
+pub fn OptimizerStepEvidence::trained_token_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct OptimizerStepId {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn OptimizerStepId::equal(Self, Self) -> Bool
 pub fn OptimizerStepId::new(UInt64) -> Self raise UpdateError
 pub fn OptimizerStepId::not_equal(Self, Self) -> Bool
@@ -68,16 +70,17 @@ pub struct TrainingBatch {
   // private fields
 }
 pub fn TrainingBatch::id(Self) -> TrainingBatchId
-pub fn TrainingBatch::item_at(Self, Int) -> TrainingItemRef raise UpdateError
-pub fn TrainingBatch::item_count(Self) -> Int
-pub fn TrainingBatch::new(id~ : TrainingBatchId, policy~ : @identity.PolicyGeneration, items~ : ArrayView[TrainingItemRef], maximum_items~ : Int, maximum_total_tokens~ : Int, maximum_trainable_tokens~ : Int) -> Self raise UpdateError
+pub fn TrainingBatch::item_at(Self, Int32) -> TrainingItemRef raise UpdateError
+pub fn TrainingBatch::item_count(Self) -> Int32
+pub fn TrainingBatch::new(id~ : TrainingBatchId, policy~ : @identity.PolicyGeneration, items~ : ArrayView[TrainingItemRef], maximum_items~ : Int32, maximum_total_tokens~ : Int32, maximum_trainable_tokens~ : Int32) -> Self raise UpdateError
 pub fn TrainingBatch::policy(Self) -> @identity.PolicyGeneration
-pub fn TrainingBatch::total_token_count(Self) -> Int
-pub fn TrainingBatch::trainable_token_count(Self) -> Int
+pub fn TrainingBatch::total_token_count(Self) -> Int32
+pub fn TrainingBatch::trainable_token_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub struct TrainingBatchId {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn TrainingBatchId::equal(Self, Self) -> Bool
 pub fn TrainingBatchId::new(UInt64) -> Self raise UpdateError
 pub fn TrainingBatchId::not_equal(Self, Self) -> Bool
@@ -94,11 +97,11 @@ pub fn TrainingItemRef::policy(Self) -> @identity.PolicyGeneration
 pub fn TrainingItemRef::ppo(trajectory~ : @trajectory.TrajectoryEvidenceIdentity, advantages~ : ArrayView[Double], value_returns~ : ArrayView[Double]) -> Self raise UpdateError
 pub fn TrainingItemRef::rollout_id(Self) -> @identity.RolloutId
 pub fn TrainingItemRef::source_policy(Self) -> @identity.PolicyGeneration
-pub fn TrainingItemRef::target_value_at(Self, Int) -> Double raise UpdateError
-pub fn TrainingItemRef::token_count(Self) -> Int
-pub fn TrainingItemRef::trainable_token_count(Self) -> Int
+pub fn TrainingItemRef::target_value_at(Self, Int32) -> Double raise UpdateError
+pub fn TrainingItemRef::token_count(Self) -> Int32
+pub fn TrainingItemRef::trainable_token_count(Self) -> Int32
 pub fn TrainingItemRef::trajectory_identity(Self) -> @trajectory.TrajectoryEvidenceIdentity
-pub fn TrainingItemRef::value_return_at(Self, Int) -> Double? raise UpdateError
+pub fn TrainingItemRef::value_return_at(Self, Int32) -> Double? raise UpdateError
 
 // Type aliases
 

@@ -1,22 +1,25 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum CapacityKind {
   ConcurrentGroups
   RolloutsPerGroup
   PromptTokens
   ResponseTokens
   PendingUpdates
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) suberror ExperimentError {
   InvalidCapacity(kind~ : CapacityKind, value~ : UInt64, maximum~ : UInt64)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct ConcurrentGroupCapacity {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ConcurrentGroupCapacity::new(
@@ -37,10 +40,11 @@ pub fn ConcurrentGroupCapacity::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct RolloutsPerGroupCapacity {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RolloutsPerGroupCapacity::new(
@@ -59,10 +63,11 @@ pub fn RolloutsPerGroupCapacity::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct PromptTokenCapacity {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PromptTokenCapacity::new(value : UInt64) -> Self raise ExperimentError {
@@ -79,10 +84,11 @@ pub fn PromptTokenCapacity::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct ResponseTokenCapacity {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ResponseTokenCapacity::new(value : UInt64) -> Self raise ExperimentError {
@@ -99,10 +105,11 @@ pub fn ResponseTokenCapacity::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct PendingUpdateCapacity {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PendingUpdateCapacity::new(value : UInt64) -> Self raise ExperimentError {
@@ -121,13 +128,14 @@ pub fn PendingUpdateCapacity::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct ExperimentLimits {
   priv concurrent_groups : ConcurrentGroupCapacity
   priv rollouts_per_group : RolloutsPerGroupCapacity
   priv prompt_tokens : PromptTokenCapacity
   priv response_tokens : ResponseTokenCapacity
   priv pending_updates : PendingUpdateCapacity
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ExperimentLimits::new(

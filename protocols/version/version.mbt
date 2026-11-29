@@ -1,18 +1,20 @@
 ///|
 /// Version validation errors are deliberately small: a protocol package owns
 /// compatibility policy, while this package owns only the version value.
+#derive(Debug, Eq)
 pub(all) suberror VersionError {
   InvalidMajor
-} derive(Debug, Eq)
+}
 
 ///|
 /// A protocol schema version. Version zero is reserved so an absent or
 /// zero-initialized value cannot be mistaken for a negotiated schema.
+#derive(Debug, Eq)
 #valtype
 pub struct ProtocolVersion {
   priv major : UInt16
   priv minor : UInt16
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ProtocolVersion::new(

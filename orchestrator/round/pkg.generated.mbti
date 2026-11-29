@@ -13,6 +13,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror RoundError {
   InvalidCapacity
   InvalidState(expected~ : RoundState, actual~ : RoundState)
@@ -22,19 +23,20 @@ pub(all) suberror RoundError {
   DuplicateAdvantage
   EvidenceShapeMismatch
   EmptyRound
-} derive(Eq, @debug.Debug)
+}
 pub fn RoundError::equal(Self, Self) -> Bool
 pub fn RoundError::not_equal(Self, Self) -> Bool
 pub fn RoundError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum RoundAbortReason {
   RolloutFailure
   RewardFailure
   TrainerFailure
   PublicationFailure
   OperatorRequested
-} derive(Eq, @debug.Debug)
+}
 pub fn RoundAbortReason::equal(Self, Self) -> Bool
 pub fn RoundAbortReason::not_equal(Self, Self) -> Bool
 pub fn RoundAbortReason::to_repr(Self) -> @debug.Repr
@@ -48,21 +50,22 @@ pub fn RoundOwner::accept_advantage(Self, @advantage.AdvantageEvidence) -> Unit 
 pub fn RoundOwner::accept_corrected_advantage(Self, @correction.CorrectedAdvantageEvidence) -> Unit raise RoundError
 pub fn RoundOwner::accept_ppo_target(Self, @advantage.PpoTargetEvidence) -> Unit raise RoundError
 pub fn RoundOwner::admit(Self, @trajectory.Trajectory) -> Unit raise RoundError
-pub fn RoundOwner::advantage_count(Self) -> Int
+pub fn RoundOwner::advantage_count(Self) -> Int32
 pub fn RoundOwner::contains_rollout(Self, @identity.RolloutId) -> Bool
-pub fn RoundOwner::new(@identity.PolicyGeneration, Int) -> Self raise RoundError
+pub fn RoundOwner::new(@identity.PolicyGeneration, Int32) -> Self raise RoundError
 pub fn RoundOwner::policy(Self) -> @identity.PolicyGeneration
-pub fn RoundOwner::rollout_count(Self) -> Int
+pub fn RoundOwner::rollout_count(Self) -> Int32
 pub fn RoundOwner::seal_rollouts(Self) -> Unit raise RoundError
 pub fn RoundOwner::state(Self) -> RoundState
 pub fn RoundOwner::training_evidence_matches(Self, @update.TrainingItemRef) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RoundState {
   CollectingRollouts
   AwaitingAdvantages
   ReadyForTraining
   RoundAborted
-} derive(Eq, @debug.Debug)
+}
 pub fn RoundState::equal(Self, Self) -> Bool
 pub fn RoundState::not_equal(Self, Self) -> Bool
 pub fn RoundState::to_repr(Self) -> @debug.Repr

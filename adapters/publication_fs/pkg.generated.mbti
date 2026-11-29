@@ -11,6 +11,7 @@ import {
 pub fn sha256_bytes(Bytes) -> @identity.Sha256Digest
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PublicationFsError {
   Closed
   InvalidDigestEncoding
@@ -19,9 +20,9 @@ pub(all) suberror PublicationFsError {
   DuplicateChunk
   UnexpectedProtocolState
   PhysicalTargetConflict
-  NativeFailure(operation~ : PublicationFsOperation, status~ : Int)
+  NativeFailure(operation~ : PublicationFsOperation, status~ : Int32)
   Protocol(@publication.PublicationError)
-} derive(Eq, @debug.Debug)
+}
 pub fn PublicationFsError::equal(Self, Self) -> Bool
 pub fn PublicationFsError::not_equal(Self, Self) -> Bool
 pub fn PublicationFsError::to_repr(Self) -> @debug.Repr
@@ -32,7 +33,7 @@ type NativePublicationSession
 pub struct PublicationFs {
   // private fields
 }
-pub fn PublicationFs::acknowledge_rank(Self, Int, @identity.Sha256Digest) -> Unit raise PublicationFsError
+pub fn PublicationFs::acknowledge_rank(Self, Int32, @identity.Sha256Digest) -> Unit raise PublicationFsError
 pub fn PublicationFs::begin_transfer(Self) -> Unit raise PublicationFsError
 pub fn PublicationFs::close(Self) -> Unit raise PublicationFsError
 pub fn PublicationFs::commit(Self) -> Unit raise PublicationFsError
@@ -44,13 +45,14 @@ pub fn PublicationFs::seal(Self) -> Unit raise PublicationFsError
 pub fn PublicationFs::state(Self) -> @publication.PublicationState
 pub fn PublicationFs::write_chunk(Self, @publication.ArtifactChunkEvidence, Bytes) -> Unit raise PublicationFsError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PublicationFsOperation {
   Open
   InspectExisting
   WriteChunk
   Publish
   Cleanup
-} derive(Eq, @debug.Debug)
+}
 pub fn PublicationFsOperation::equal(Self, Self) -> Bool
 pub fn PublicationFsOperation::not_equal(Self, Self) -> Bool
 pub fn PublicationFsOperation::to_repr(Self) -> @debug.Repr

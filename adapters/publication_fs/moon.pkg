@@ -19,7 +19,7 @@ options(
     "sha256.c",
     "test_support.c",
   ],
-  "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror",
+  link: { "native": { "stub-cc-flags": "-std=c11 -Wall -Wextra -Werror" } },
   targets: {
     "adapter.mbt": [ "native" ],
     "error.mbt": [ "native" ],
@@ -27,3 +27,5 @@ options(
     "publication_fs_wbtest.mbt": [ "native" ],
   },
 )
+
+pkgtype(kind: "foreign_library")

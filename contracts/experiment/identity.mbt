@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq)
 pub struct ExperimentIdentity {
   priv digest : @identity.Sha256Digest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ExperimentIdentity::new(digest : @identity.Sha256Digest) -> Self {
@@ -14,9 +15,10 @@ pub fn ExperimentIdentity::digest(self : Self) -> @identity.Sha256Digest {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct DatasetIdentity {
   priv digest : @identity.Sha256Digest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn DatasetIdentity::new(digest : @identity.Sha256Digest) -> Self {
@@ -29,9 +31,10 @@ pub fn DatasetIdentity::digest(self : Self) -> @identity.Sha256Digest {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct RewardPolicyIdentity {
   priv digest : @identity.Sha256Digest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RewardPolicyIdentity::new(digest : @identity.Sha256Digest) -> Self {
@@ -44,9 +47,10 @@ pub fn RewardPolicyIdentity::digest(self : Self) -> @identity.Sha256Digest {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct TokenizerIdentity {
   priv digest : @identity.Sha256Digest
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TokenizerIdentity::new(digest : @identity.Sha256Digest) -> Self {
@@ -59,18 +63,20 @@ pub fn TokenizerIdentity::digest(self : Self) -> @identity.Sha256Digest {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AlgorithmKind {
   Reinforce
   ReinforceReferenceKl
   Grpo
   GaePpo
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct AlgorithmIdentity {
   priv digest : @identity.Sha256Digest
   priv kind : AlgorithmKind
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn AlgorithmIdentity::new(

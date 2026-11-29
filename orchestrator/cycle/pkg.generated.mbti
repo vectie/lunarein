@@ -18,6 +18,7 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CycleError {
   InvalidState(expected~ : CycleState, actual~ : CycleState)
   IneligibleRollout
@@ -41,23 +42,25 @@ pub(all) suberror CycleError {
   PublicationMismatch
   Round(@round.RoundError)
   Trainer(@trainer.TrainerProtocolError)
-} derive(Eq, @debug.Debug)
+}
 pub fn CycleError::equal(Self, Self) -> Bool
 pub fn CycleError::not_equal(Self, Self) -> Bool
 pub fn CycleError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CycleAbortReason {
   RolloutFailure
   RewardFailure
   TrainerFailure
   PublicationFailure
   OperatorRequested
-} derive(Eq, @debug.Debug)
+}
 pub fn CycleAbortReason::equal(Self, Self) -> Bool
 pub fn CycleAbortReason::not_equal(Self, Self) -> Bool
 pub fn CycleAbortReason::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CycleState {
   GatheringRollouts
   AwaitingAdvantages
@@ -68,7 +71,7 @@ pub(all) enum CycleState {
   PolicyCommitted
   CycleCompleted
   CycleAborted
-} derive(Eq, @debug.Debug)
+}
 pub fn CycleState::equal(Self, Self) -> Bool
 pub fn CycleState::not_equal(Self, Self) -> Bool
 pub fn CycleState::to_repr(Self) -> @debug.Repr
@@ -85,24 +88,24 @@ pub fn UpdateCycle::accept_ppo_target(Self, @advantage.PpoTargetEvidence) -> Uni
 pub fn UpdateCycle::accept_trainer_result(Self, @trainer.TrainerStepResult) -> Unit raise CycleError
 pub fn UpdateCycle::add_group(Self, @rollout.RolloutGroupRequest) -> Unit raise CycleError
 pub fn UpdateCycle::admit_rollout(Self, @rollout.RolloutResponse) -> Unit raise CycleError
-pub fn UpdateCycle::advantage_count(Self) -> Int
+pub fn UpdateCycle::advantage_count(Self) -> Int32
 pub fn UpdateCycle::candidate(Self) -> @update.CandidatePolicy?
 pub fn UpdateCycle::committed_policy(Self) -> @identity.PolicyGeneration?
 pub fn UpdateCycle::dispatch_training(Self) -> Unit raise CycleError
 pub fn UpdateCycle::finish(Self) -> Unit raise CycleError
-pub fn UpdateCycle::group_count(Self) -> Int
+pub fn UpdateCycle::group_count(Self) -> Int32
 pub fn UpdateCycle::manifest(Self) -> @experiment.ExperimentManifest
 pub fn UpdateCycle::new(@experiment.ExperimentManifest, @rollout.RolloutGroupRequest) -> Self raise CycleError
 pub fn UpdateCycle::new_stale(@experiment.ExperimentManifest, @rollout.RolloutGroupRequest, @staleness.StalenessEvidence) -> Self raise CycleError
 pub fn UpdateCycle::policy(Self) -> @identity.PolicyGeneration
 pub fn UpdateCycle::prepare_training(Self, @trainer.TrainingRequest) -> Unit raise CycleError
-pub fn UpdateCycle::rollout_count(Self) -> Int
+pub fn UpdateCycle::rollout_count(Self) -> Int32
 pub fn UpdateCycle::seal_rollouts(Self) -> Unit raise CycleError
 pub fn UpdateCycle::staleness(Self) -> @staleness.StalenessEvidence?
 pub fn UpdateCycle::state(Self) -> CycleState
-pub fn UpdateCycle::terminal_count(Self) -> Int
+pub fn UpdateCycle::terminal_count(Self) -> Int32
 pub fn UpdateCycle::training_policy(Self) -> @identity.PolicyGeneration
-pub fn UpdateCycle::usable_count(Self) -> Int
+pub fn UpdateCycle::usable_count(Self) -> Int32
 
 // Type aliases
 

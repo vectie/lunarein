@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum ReservationOutcome {
   EmptyTargetReserved
   ExistingCandidateResumed
   ExistingTargetRefused
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct ReservationEvidence {

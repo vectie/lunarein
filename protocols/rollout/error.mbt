@@ -1,6 +1,7 @@
 ///|
 /// Errors are structural and backend-neutral so adapters cannot leak runtime
 /// vocabulary into the protocol contract.
+#derive(Debug, Eq)
 pub(all) suberror RolloutProtocolError {
   UnsupportedVersion
   InvalidLimit
@@ -31,7 +32,7 @@ pub(all) suberror RolloutProtocolError {
   ScoreTargetMismatch
   Reward(@reward.RewardError)
   Trajectory(@trajectory.TrajectoryError)
-} derive(Debug, Eq)
+}
 
 ///|
 fn require_supported_version(

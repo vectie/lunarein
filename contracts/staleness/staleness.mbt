@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror StalenessError {
   InvalidMaximum
   EmptyLineage
@@ -7,15 +8,16 @@ pub(all) suberror StalenessError {
   BrokenLineage(index~ : Int32)
   ExceedsMaximum(actual~ : Int32, maximum~ : Int32)
   InvalidIndex(index~ : Int32)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A startup-bounded policy for admitting evidence produced by an older actor.
 /// Zero permits only on-policy evidence. The hard upper bound keeps every
 /// lineage witness and coordinator using this policy structurally bounded.
+#derive(Debug, Eq)
 pub struct StalenessPolicy {
   priv maximum_generations : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn StalenessPolicy::new(
@@ -35,12 +37,13 @@ pub fn StalenessPolicy::maximum_generations(self : Self) -> Int32 {
 ///|
 /// Immutable proof that `source` reaches `target` through immediate policy
 /// successors and fits this policy's bound. The lineage includes both ends.
+#derive(Debug, Eq)
 pub struct StalenessEvidence {
   priv source : @identity.PolicyGeneration
   priv target : @identity.PolicyGeneration
   priv lineage : ReadOnlyArray[@identity.PolicyGeneration]
   priv generations : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn StalenessPolicy::evaluate(

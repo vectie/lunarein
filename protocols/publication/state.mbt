@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum PublicationTransport {
   FullArtifactV1
   DeltaDeferred
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PublicationState {
   AwaitingReservation
   AwaitingTransport
@@ -16,7 +18,7 @@ pub(all) enum PublicationState {
   Committed
   TargetConflict
   Aborted
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct PublicationOwner {

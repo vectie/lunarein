@@ -9,40 +9,43 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror StalenessError {
   InvalidMaximum
   EmptyLineage
   SourceMismatch
   TargetMismatch
-  BrokenLineage(index~ : Int)
-  ExceedsMaximum(actual~ : Int, maximum~ : Int)
-  InvalidIndex(index~ : Int)
-} derive(Eq, @debug.Debug)
+  BrokenLineage(index~ : Int32)
+  ExceedsMaximum(actual~ : Int32, maximum~ : Int32)
+  InvalidIndex(index~ : Int32)
+}
 pub fn StalenessError::equal(Self, Self) -> Bool
 pub fn StalenessError::not_equal(Self, Self) -> Bool
 pub fn StalenessError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct StalenessEvidence {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn StalenessEvidence::equal(Self, Self) -> Bool
-pub fn StalenessEvidence::generation_at(Self, Int) -> @identity.PolicyGeneration raise StalenessError
-pub fn StalenessEvidence::generations(Self) -> Int
-pub fn StalenessEvidence::lineage_length(Self) -> Int
+pub fn StalenessEvidence::generation_at(Self, Int32) -> @identity.PolicyGeneration raise StalenessError
+pub fn StalenessEvidence::generations(Self) -> Int32
+pub fn StalenessEvidence::lineage_length(Self) -> Int32
 pub fn StalenessEvidence::not_equal(Self, Self) -> Bool
 pub fn StalenessEvidence::requires_correction(Self) -> Bool
 pub fn StalenessEvidence::source(Self) -> @identity.PolicyGeneration
 pub fn StalenessEvidence::target(Self) -> @identity.PolicyGeneration
 pub fn StalenessEvidence::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct StalenessPolicy {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn StalenessPolicy::equal(Self, Self) -> Bool
 pub fn StalenessPolicy::evaluate(Self, source~ : @identity.PolicyGeneration, target~ : @identity.PolicyGeneration, lineage~ : ArrayView[@identity.PolicyGeneration]) -> StalenessEvidence raise StalenessError
-pub fn StalenessPolicy::maximum_generations(Self) -> Int
-pub fn StalenessPolicy::new(Int) -> Self raise StalenessError
+pub fn StalenessPolicy::maximum_generations(Self) -> Int32
+pub fn StalenessPolicy::new(Int32) -> Self raise StalenessError
 pub fn StalenessPolicy::not_equal(Self, Self) -> Bool
 pub fn StalenessPolicy::to_repr(Self) -> @debug.Repr
 

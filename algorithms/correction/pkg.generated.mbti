@@ -15,19 +15,20 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CorrectionError {
   InvalidBounds
   LengthMismatch
   EvidenceIdentityMismatch
-  MissingTargetLogprob(index~ : Int)
-  UnexpectedTargetLogprob(index~ : Int)
-  InvalidTargetLogprob(index~ : Int)
-  MissingBehaviorLogprob(index~ : Int)
-  InvalidBehaviorLogprob(index~ : Int)
-  UnsafeRatio(index~ : Int, ratio~ : Double)
-  InvalidIndex(index~ : Int)
+  MissingTargetLogprob(index~ : Int32)
+  UnexpectedTargetLogprob(index~ : Int32)
+  InvalidTargetLogprob(index~ : Int32)
+  MissingBehaviorLogprob(index~ : Int32)
+  InvalidBehaviorLogprob(index~ : Int32)
+  UnsafeRatio(index~ : Int32, ratio~ : Double)
+  InvalidIndex(index~ : Int32)
   Trajectory(@trajectory.TrajectoryError)
-} derive(Eq, @debug.Debug)
+}
 pub fn CorrectionError::equal(Self, Self) -> Bool
 pub fn CorrectionError::not_equal(Self, Self) -> Bool
 pub fn CorrectionError::to_repr(Self) -> @debug.Repr
@@ -47,17 +48,19 @@ pub fn CorrectedAdvantageEvidence::target_policy(Self) -> @identity.PolicyGenera
 pub fn CorrectedAdvantageEvidence::training_item(Self) -> @update.TrainingItemRef
 pub fn CorrectedAdvantageEvidence::trajectory_identity(Self) -> @trajectory.TrajectoryEvidenceIdentity
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CorrectionDenominator {
   BehaviorModel
   SamplingDistribution
-} derive(Eq, @debug.Debug)
+}
 pub fn CorrectionDenominator::equal(Self, Self) -> Bool
 pub fn CorrectionDenominator::not_equal(Self, Self) -> Bool
 pub fn CorrectionDenominator::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct ImportanceBounds {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ImportanceBounds::denominator(Self) -> CorrectionDenominator
 pub fn ImportanceBounds::equal(Self, Self) -> Bool
 pub fn ImportanceBounds::maximum_ratio(Self) -> Double
@@ -70,14 +73,14 @@ pub struct ImportanceCorrectionEvidence {
   // private fields
 }
 pub fn ImportanceCorrectionEvidence::denominator(Self) -> CorrectionDenominator
-pub fn ImportanceCorrectionEvidence::generations(Self) -> Int
+pub fn ImportanceCorrectionEvidence::generations(Self) -> Int32
 pub fn ImportanceCorrectionEvidence::new(@trajectory.Trajectory, @staleness.StalenessEvidence, @reward.PolicyScoreEvidence, ImportanceBounds) -> Self raise CorrectionError
-pub fn ImportanceCorrectionEvidence::ratio_at(Self, Int) -> Double? raise CorrectionError
+pub fn ImportanceCorrectionEvidence::ratio_at(Self, Int32) -> Double? raise CorrectionError
 pub fn ImportanceCorrectionEvidence::rollout_id(Self) -> @identity.RolloutId
 pub fn ImportanceCorrectionEvidence::source_policy(Self) -> @identity.PolicyGeneration
 pub fn ImportanceCorrectionEvidence::staleness(Self) -> @staleness.StalenessEvidence
 pub fn ImportanceCorrectionEvidence::target_policy(Self) -> @identity.PolicyGeneration
-pub fn ImportanceCorrectionEvidence::token_count(Self) -> Int
+pub fn ImportanceCorrectionEvidence::token_count(Self) -> Int32
 pub fn ImportanceCorrectionEvidence::trajectory_identity(Self) -> @trajectory.TrajectoryEvidenceIdentity
 
 // Type aliases

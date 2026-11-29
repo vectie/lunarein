@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TrainerProtocolError {
   InvalidRequestId
   InvalidState(expected~ : TrainerState, actual~ : TrainerState)
@@ -6,13 +7,14 @@ pub(all) suberror TrainerProtocolError {
   PolicyMismatch
   CandidateMismatch
   UnsupportedVersion
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct TrainingRequestId {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TrainingRequestId::new(
@@ -116,21 +118,23 @@ pub fn TrainerStepResult::candidate(self : Self) -> @update.CandidatePolicy {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TrainerFailure {
   BackendUnavailable
   ResourceExhausted
   NumericalFailure
   Cancelled
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TrainerState {
   Prepared
   Dispatched
   ResultAccepted
   Completed
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct TrainerTransaction {

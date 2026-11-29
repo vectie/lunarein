@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CycleError {
   InvalidState(expected~ : CycleState, actual~ : CycleState)
   IneligibleRollout
@@ -22,9 +23,10 @@ pub(all) suberror CycleError {
   PublicationMismatch
   Round(@round.RoundError)
   Trainer(@trainer.TrainerProtocolError)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CycleState {
   GatheringRollouts
   AwaitingAdvantages
@@ -35,16 +37,17 @@ pub(all) enum CycleState {
   PolicyCommitted
   CycleCompleted
   CycleAborted
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum CycleAbortReason {
   RolloutFailure
   RewardFailure
   TrainerFailure
   PublicationFailure
   OperatorRequested
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct UpdateCycle {

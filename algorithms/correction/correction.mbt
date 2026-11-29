@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror CorrectionError {
   InvalidBounds
   LengthMismatch
@@ -11,22 +12,24 @@ pub(all) suberror CorrectionError {
   UnsafeRatio(index~ : Int32, ratio~ : Double)
   InvalidIndex(index~ : Int32)
   Trajectory(@trajectory.TrajectoryError)
-} derive(Debug, Eq)
+}
 
 ///|
 /// The denominator is explicit because actor-model and actual sampling
 /// probabilities have different meanings and cannot substitute silently.
+#derive(Debug, Eq)
 pub(all) enum CorrectionDenominator {
   BehaviorModel
   SamplingDistribution
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct ImportanceBounds {
   priv minimum_ratio : Double
   priv maximum_ratio : Double
   priv denominator : CorrectionDenominator
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn ImportanceBounds::new(

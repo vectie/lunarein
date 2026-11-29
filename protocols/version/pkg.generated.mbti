@@ -8,17 +8,19 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror VersionError {
   InvalidMajor
-} derive(Eq, @debug.Debug)
+}
 pub fn VersionError::equal(Self, Self) -> Bool
 pub fn VersionError::not_equal(Self, Self) -> Bool
 pub fn VersionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct ProtocolVersion {
   // private fields
-} derive(Eq, @debug.Debug)
+}
 pub fn ProtocolVersion::equal(Self, Self) -> Bool
 pub fn ProtocolVersion::is_exact(Self, Self) -> Bool
 pub fn ProtocolVersion::major(Self) -> UInt16

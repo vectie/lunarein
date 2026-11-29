@@ -3,12 +3,13 @@
 /// surface. The v1 protocol admits at most 4,096 rollout slots, 1,048,576
 /// prompt tokens, 1,048,576 response tokens per slot, and token IDs through
 /// 2,147,483,647. Adapters must reject evidence outside these hard ceilings.
+#derive(Debug, Eq)
 pub struct RolloutLimits {
   priv maximum_rollouts : Int32
   priv maximum_prompt_tokens : Int32
   priv maximum_response_tokens : Int32
   priv maximum_token_id : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RolloutLimits::new(
@@ -57,9 +58,10 @@ pub fn RolloutLimits::maximum_token_id(self : Self) -> Int32 {
 
 ///|
 /// Minimum usable terminal trajectories required from an oversampled group.
+#derive(Debug, Eq)
 pub struct RolloutSelectionPolicy {
   priv minimum_usable : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RolloutSelectionPolicy::new(
@@ -78,10 +80,11 @@ pub fn RolloutSelectionPolicy::minimum_usable(self : Self) -> Int32 {
 
 ///|
 /// One deterministic rollout slot within a prompt group.
+#derive(Debug, Eq)
 pub struct RolloutSlot {
   priv rollout_id : @identity.RolloutId
   priv sampling : SamplingIdentity
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RolloutSlot::new(

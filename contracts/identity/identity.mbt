@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror IdentityError {
   InvalidDigestLength
   InvalidDigestByte(index~ : Int32)
@@ -6,12 +7,13 @@ pub(all) suberror IdentityError {
   InvalidLineage
   InvalidRolloutId
   InvalidGroupId
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct Sha256Digest {
   priv value : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn is_lower_hex(character : Char) -> Bool {
@@ -38,10 +40,11 @@ pub fn Sha256Digest::as_string(self : Self) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct RolloutId {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RolloutId::new(value : UInt64) -> Self raise IdentityError {
@@ -57,10 +60,11 @@ pub fn RolloutId::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct GroupId {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn GroupId::new(value : UInt64) -> Self raise IdentityError {
@@ -76,11 +80,12 @@ pub fn GroupId::value(self : Self) -> UInt64 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct PolicyGeneration {
   priv sequence : UInt64
   priv actor : Sha256Digest
   priv parent_actor : Sha256Digest?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PolicyGeneration::new(

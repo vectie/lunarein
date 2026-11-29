@@ -2,10 +2,11 @@
 /// Teacher forcing always names the exact model being scored. A policy target
 /// carries its generation lineage; a frozen reference carries its artifact
 /// digest without inventing membership in the actor lineage.
+#derive(Debug, Eq)
 pub(all) enum ScoreTarget {
   Policy(@identity.PolicyGeneration)
   Reference(@identity.Sha256Digest)
-} derive(Debug, Eq)
+}
 
 ///|
 /// Immutable teacher-forcing work derived from one eligible rollout response.
@@ -72,9 +73,10 @@ pub fn TeacherScoreRequest::target(self : Self) -> ScoreTarget {
 ///|
 /// Token-aligned teacher-forced score. Environment-supplied tokens retain an
 /// explicit unscored position instead of shortening a parallel logprob array.
+#derive(Debug, Eq)
 pub struct TeacherTokenScore {
   priv model_logprob : Double?
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn TeacherTokenScore::model(

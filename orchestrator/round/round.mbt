@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror RoundError {
   InvalidCapacity
   InvalidState(expected~ : RoundState, actual~ : RoundState)
@@ -8,24 +9,26 @@ pub(all) suberror RoundError {
   DuplicateAdvantage
   EvidenceShapeMismatch
   EmptyRound
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RoundState {
   CollectingRollouts
   AwaitingAdvantages
   ReadyForTraining
   RoundAborted
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RoundAbortReason {
   RolloutFailure
   RewardFailure
   TrainerFailure
   PublicationFailure
   OperatorRequested
-} derive(Debug, Eq)
+}
 
 ///|
 priv enum TrainingEvidence {

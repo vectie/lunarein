@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror PublicationError {
   InvalidPublicationId
   InvalidLimit
@@ -13,13 +14,14 @@ pub(all) suberror PublicationError {
   DeltaTransportUnsupported
   UnsupportedVersion
   InvalidState(expected~ : PublicationState, actual~ : PublicationState)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 #valtype
 pub struct PublicationId {
   priv value : UInt64
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PublicationId::new(value : UInt64) -> Self raise PublicationError {
@@ -47,9 +49,10 @@ pub struct FullArtifactManifest {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PolicyArtifactFormat {
   SafetensorsV1
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn FullArtifactManifest::new(

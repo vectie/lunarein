@@ -20,6 +20,7 @@ pub fn reinforce_returns(@trajectory.Trajectory, @reward.ScalarRewardEvidence, @
 pub fn reinforce_returns_with_reference_kl(@trajectory.Trajectory, @reward.ScalarRewardEvidence, @reward.TokenRewardEvidence, @reward.ReferenceScoreEvidence, discount~ : Double, kl_coefficient~ : Double, algorithm~ : @experiment.AlgorithmIdentity) -> AdvantageEvidence raise AdvantageError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror AdvantageError {
   InvalidDiscount
   InvalidTraceDecay
@@ -29,8 +30,8 @@ pub(all) suberror AdvantageError {
   EvidenceIdentityMismatch
   RewardSourceMismatch
   LengthMismatch
-  NonFiniteValue(index~ : Int)
-  NonzeroEnvironmentTarget(index~ : Int)
+  NonFiniteValue(index~ : Int32)
+  NonzeroEnvironmentTarget(index~ : Int32)
   InvalidTerminalBootstrap
   IneligibleTerminal
   NoTrainableTokens
@@ -40,10 +41,10 @@ pub(all) suberror AdvantageError {
   MixedRewardSource
   DuplicateRollout
   DegenerateGroup
-  InvalidIndex(index~ : Int)
+  InvalidIndex(index~ : Int32)
   Reward(@reward.RewardError)
   Trajectory(@trajectory.TrajectoryError)
-} derive(Eq, @debug.Debug)
+}
 pub fn AdvantageError::equal(Self, Self) -> Bool
 pub fn AdvantageError::not_equal(Self, Self) -> Bool
 pub fn AdvantageError::to_repr(Self) -> @debug.Repr
@@ -57,26 +58,26 @@ pub fn AdvantageEvidence::matches_training_item(Self, @update.TrainingItemRef) -
 pub fn AdvantageEvidence::policy(Self) -> @identity.PolicyGeneration
 pub fn AdvantageEvidence::reward_source(Self) -> @reward.RewardSourceId
 pub fn AdvantageEvidence::rollout_id(Self) -> @identity.RolloutId
-pub fn AdvantageEvidence::token_count(Self) -> Int
-pub fn AdvantageEvidence::trainable_token_count(Self) -> Int
+pub fn AdvantageEvidence::token_count(Self) -> Int32
+pub fn AdvantageEvidence::trainable_token_count(Self) -> Int32
 pub fn AdvantageEvidence::training_item(Self) -> @update.TrainingItemRef raise AdvantageError
 pub fn AdvantageEvidence::trajectory_identity(Self) -> @trajectory.TrajectoryEvidenceIdentity
-pub fn AdvantageEvidence::value_at(Self, Int) -> Double raise AdvantageError
+pub fn AdvantageEvidence::value_at(Self, Int32) -> Double raise AdvantageError
 
 pub struct PpoTargetEvidence {
   // private fields
 }
-pub fn PpoTargetEvidence::advantage_at(Self, Int) -> Double raise AdvantageError
+pub fn PpoTargetEvidence::advantage_at(Self, Int32) -> Double raise AdvantageError
 pub fn PpoTargetEvidence::algorithm(Self) -> @experiment.AlgorithmIdentity
 pub fn PpoTargetEvidence::matches_training_item(Self, @update.TrainingItemRef) -> Bool
 pub fn PpoTargetEvidence::policy(Self) -> @identity.PolicyGeneration
 pub fn PpoTargetEvidence::reward_source(Self) -> @reward.RewardSourceId
 pub fn PpoTargetEvidence::rollout_id(Self) -> @identity.RolloutId
-pub fn PpoTargetEvidence::token_count(Self) -> Int
-pub fn PpoTargetEvidence::trainable_token_count(Self) -> Int
+pub fn PpoTargetEvidence::token_count(Self) -> Int32
+pub fn PpoTargetEvidence::trainable_token_count(Self) -> Int32
 pub fn PpoTargetEvidence::training_item(Self) -> @update.TrainingItemRef raise AdvantageError
 pub fn PpoTargetEvidence::trajectory_identity(Self) -> @trajectory.TrajectoryEvidenceIdentity
-pub fn PpoTargetEvidence::value_return_at(Self, Int) -> Double raise AdvantageError
+pub fn PpoTargetEvidence::value_return_at(Self, Int32) -> Double raise AdvantageError
 
 pub struct StateValueEvidence {
   // private fields
@@ -85,8 +86,8 @@ pub fn StateValueEvidence::new(@trajectory.Trajectory, values~ : ArrayView[Doubl
 pub fn StateValueEvidence::policy(Self) -> @identity.PolicyGeneration
 pub fn StateValueEvidence::rollout_id(Self) -> @identity.RolloutId
 pub fn StateValueEvidence::trajectory_identity(Self) -> @trajectory.TrajectoryEvidenceIdentity
-pub fn StateValueEvidence::value_at(Self, Int) -> Double raise AdvantageError
-pub fn StateValueEvidence::value_count(Self) -> Int
+pub fn StateValueEvidence::value_at(Self, Int32) -> Double raise AdvantageError
+pub fn StateValueEvidence::value_count(Self) -> Int32
 
 // Type aliases
 

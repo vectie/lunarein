@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq)
 pub(all) suberror TrajectoryError {
   InvalidLimit
   EmptyPrompt
@@ -7,13 +8,14 @@ pub(all) suberror TrajectoryError {
   InvalidLogProbability(index~ : Int32)
   InconsistentTokenEvidence(index~ : Int32)
   InvalidTerminal
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TokenOrigin {
   ModelGenerated
   EnvironmentSupplied
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct RolloutToken {
@@ -95,12 +97,13 @@ pub fn RolloutToken::is_trainable(self : Self) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TrajectoryTerminal {
   Completed
   Truncated
   Cancelled
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct Trajectory {

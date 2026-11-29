@@ -1,16 +1,18 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum RetirementOutcome {
   Committed(@identity.PolicyGeneration)
   Aborted(@cycle.CycleAbortReason)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct RetiredCycle {
   priv actor : @identity.PolicyGeneration
   priv outcome : RetirementOutcome
   priv rollout_count : Int32
   priv advantage_count : Int32
-} derive(Debug, Eq)
+}
 
 ///|
 fn RetiredCycle::from_cycle(
@@ -46,6 +48,7 @@ pub fn RetiredCycle::advantage_count(self : Self) -> Int32 {
 }
 
 ///|
+#derive(Debug, Eq)
 pub struct GenerationSnapshot {
   priv manifest : @experiment.ExperimentManifest
   priv state : @cycle.CycleState
@@ -53,7 +56,7 @@ pub struct GenerationSnapshot {
   priv advantage_count : Int32
   priv committed_policy : @identity.PolicyGeneration?
   priv abort_reason : @cycle.CycleAbortReason?
-} derive(Debug, Eq)
+}
 
 ///|
 fn GenerationSnapshot::from_cycle(cycle : @cycle.UpdateCycle) -> Self {
@@ -112,12 +115,13 @@ pub fn GenerationSnapshot::abort_reason(
 /// An immutable ordered view of live cycle state. It is not restorable because
 /// UpdateCycle does not expose the complete typed rollout, advantage, trainer,
 /// and publication evidence needed to reconstruct an in-flight cycle.
+#derive(Debug, Eq)
 pub struct PipelineSnapshot {
   priv manifest : @experiment.ExperimentManifest
   priv state : PipelineState
   priv retired_count : UInt64
   priv generations : ReadOnlyArray[GenerationSnapshot]
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn PipelineOwner::snapshot(
@@ -173,6 +177,7 @@ pub fn PipelineSnapshot::generation_at(
 ///|
 /// Exact restart state at a quiescent cycle boundary. The manifest remains the
 /// authoritative experiment and capacity binding across persistence.
+#derive(Debug, Eq)
 pub struct QuiescentCheckpoint {
   priv manifest : @experiment.ExperimentManifest
   priv staleness_policy : @staleness.StalenessPolicy
@@ -180,7 +185,7 @@ pub struct QuiescentCheckpoint {
   priv required_next : @identity.PolicyGeneration?
   priv retired_count : UInt64
   priv state : PipelineState
-} derive(Debug, Eq)
+}
 
 ///|
 fn manifest_with_actor(
