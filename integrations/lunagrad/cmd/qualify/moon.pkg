@@ -1,0 +1,18 @@
+supported_targets = "native"
+
+import {
+  "vectie/lunarein_lunagrad/adapter",
+  "vectie/lunarein/contracts/identity",
+  "vectie/lunarein/contracts/trajectory",
+  "vectie/lunarein/contracts/update",
+  "vectie/lunarein/protocols/trainer",
+  "vectie/lunarein/adapters/publication_fs",
+  "vectie/lunagrad/checkpoint",
+  "vectie/lunagrad/optim",
+  "vectie/lunagrad/tensor",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")

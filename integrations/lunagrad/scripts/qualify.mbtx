@@ -1,0 +1,47 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+async fn run(binary : String, root : String, action : String, mode : ArrayView[String]) -> Unit {
+  let args = [root, action]
+  args.append(mode)
+  let result = @shell.Cmd(binary, args).output()
+  println(result.stdout())
+  if result.exit_code() != 0 { println(result.stderr()) }
+  result.check()
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, binary, root, .. mode] && mode.length() <= 1 && root.has_prefix("/") &&
+    !@fs.exists(root) else {
+    fail("usage: qualify ABSOLUTE_FIXTURE_EXECUTABLE NEW_ABSOLUTE_EVIDENCE_ROOT [ABSOLUTE_CUDA_ARTIFACT]")
+  }
+  @fs.mkdir(root, recursive=true)
+  @fs.mkdir(root + "/journal")
+  @fs.mkdir(root + "/published")
+  run(binary, root, "prepare", mode)
+  let original = @fs.read_file(root + "/journal/candidate.json").binary()
+  for action in ["resume", "conflict", "seal", "commit", "commit"] {
+    run(binary, root, action, mode)
+    guard @fs.read_file(root + "/journal/candidate.json").binary() == original else {
+      fail("candidate record changed after retry/restart")
+    }
+  }
+  // Initialize only a durable claim, representing an interrupted dispatch
+  // that never produced a durable result. Retain it for inspection.
+  let abandoned = root + "/interrupted"
+  @fs.mkdir(abandoned + "/journal", recursive=true)
+  let claim = @fs.read_file(root + "/journal/claim.json").binary()
+  @fs.write_file(abandoned + "/journal/claim.json", claim, create_mode=CreateNew)
+  run(binary, abandoned, "unresolved", mode)
+  guard !@fs.exists(abandoned + "/journal/candidate.json") else {
+    fail("an unresolved claim executed a new update")
+  }
+  println("one optimizer result, one candidate installation, publication restart and retry passed")
+}

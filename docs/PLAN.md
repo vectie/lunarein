@@ -7,8 +7,9 @@
 - Phase 1 protocol contracts: implemented; independent physical numerical
   conformance against a LunaFlux adapter remains an integration gate.
 - Phase 2 deterministic CPU algorithms: implemented.
-- Phase 3 trainer protocol: implemented; no trainer adapter is release-qualified
-  yet.
+- Phase 3 trainer protocol: implemented. The optional
+  [LunaGrad adapter](../integrations/lunagrad/README.mbt.md) is scoped to a
+  one-request masked policy pilot; no production LLM trainer is qualified.
 - Phase 4 publication state model and native filesystem adapter: implemented;
   cross-process transport qualification remains open.
 - Phase 5 synchronous multi-group updates and bounded stale replay: implemented.

@@ -65,6 +65,10 @@ The end-to-end tests execute the complete in-memory protocol flow. LunaFlux and
 a selected trainer can implement those protocols without a source dependency on
 LunaRein.
 
+The optional [LunaGrad adapter](integrations/lunagrad/README.mbt.md) exercises
+one masked policy update and filesystem publication across process restarts.
+It is a separate module, not a dependency of the core.
+
 The repository does not yet claim full physical production readiness. A
 qualified LunaFlux numerical adapter, one selected trainer adapter, transport
 qualification, in-flight orchestration recovery, operational commands, and

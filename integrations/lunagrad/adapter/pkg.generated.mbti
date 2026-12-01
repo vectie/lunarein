@@ -1,0 +1,57 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/lunarein_lunagrad/adapter"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "vectie/lunagrad/optim",
+  "vectie/lunarein/contracts/identity",
+  "vectie/lunarein/contracts/trajectory",
+  "vectie/lunarein/protocols/publication",
+  "vectie/lunarein/protocols/trainer",
+}
+
+// Values
+pub async fn prepare(root~ : String, request~ : @trainer.TrainingRequest, trajectories~ : ArrayView[@trajectory.Trajectory], parent~ : @identity.PolicyGeneration, initial~ : @optim.State, vocab~ : Int32, backend~ : Backend) -> Candidate
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror AdapterError {
+  InvalidBinding
+  RequestConflict
+  UnresolvedClaim
+  InvalidCandidate
+  PublicationConflict
+}
+
+// Types and methods
+#derive(@json.ToJson)
+pub(all) enum Backend {
+  Cpu
+  Cuda(artifact~ : String, ordinal~ : Int32)
+}
+
+pub struct Candidate {
+  computed : Bool
+  // private fields
+}
+pub fn Candidate::artifact(Self) -> Bytes
+pub async fn Candidate::begin_publication(Self, root~ : String, artifact_digest~ : @identity.Sha256Digest, optimizer_state_digest~ : @identity.Sha256Digest, tensor_vocabulary_digest~ : @identity.Sha256Digest) -> PendingPublication
+pub fn Candidate::checkpoint(Self) -> String
+pub fn Candidate::gradient_norm(Self) -> Double
+pub fn Candidate::mean_loss(Self) -> Double
+pub async fn Candidate::resume_publication(Self) -> PendingPublication
+pub fn Candidate::tensor_vocabulary(Self) -> String
+
+pub struct PendingPublication {
+  artifact_path : String
+  recovered : Bool
+  // private fields
+}
+pub fn PendingPublication::artifact_digest(Self) -> @identity.Sha256Digest
+pub fn PendingPublication::close(Self) -> Unit raise
+pub fn PendingPublication::commit(Self, observed~ : @identity.Sha256Digest) -> (@trainer.TrainerStepResult, @publication.PublicationOwner) raise
+
+// Type aliases
+
+// Traits

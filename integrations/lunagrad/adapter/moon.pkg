@@ -1,0 +1,17 @@
+import {
+  "vectie/lunarein/contracts/identity",
+  "vectie/lunarein/contracts/trajectory",
+  "vectie/lunarein/protocols/trainer",
+  "vectie/lunarein/protocols/publication",
+  "vectie/lunarein/contracts/update",
+  "vectie/lunarein/adapters/publication_fs",
+  "vectie/lunagrad/checkpoint",
+  "vectie/lunagrad/ir",
+  "vectie/lunagrad/optim",
+  "vectie/lunagrad/tensor",
+  "vectie/lunagrad/training",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+}
+supported_targets = "native"
