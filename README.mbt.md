@@ -1,5 +1,7 @@
 # LunaRein
 
+[中文文档](README_CN.md)
+
 **LunaRein** is a MoonBit-native control plane for language-model reinforcement
 learning. The name is exactly `Luna` + `Rein`.
 
