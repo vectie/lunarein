@@ -13,14 +13,14 @@ runtime, or universal tensor framework.
 
 LunaRein owns:
 
-- policy, tokenizer, dataset, reward-policy, and experiment identities;
-- rollout-group formation and oversampling/cancellation policy;
-- immutable token-aligned trajectory evidence;
-- explicit behavior-model and sampling-distribution logprobs;
-- reward, reference score, value, mask, and advantage joins;
-- synchronous update policy and bounded stale-replay correction;
-- trainer requests, optimizer-step evidence, and checkpoint publication;
-- native byte-verified, atomic, no-overwrite safetensors publication;
+- policy, tokenizer, dataset, reward-policy, and experiment identities
+- rollout-group formation and oversampling/cancellation policy
+- immutable token-aligned trajectory evidence
+- explicit behavior-model and sampling-distribution logprobs
+- reward, reference score, value, mask, and advantage joins
+- synchronous update policy and bounded stale-replay correction
+- trainer requests, optimizer-step evidence, and checkpoint publication
+- native byte-verified, atomic, no-overwrite safetensors publication
 
 ## External responsibilities
 
@@ -39,13 +39,13 @@ immutable identity. No external implementation type crosses into core packages.
 
 A trajectory binds:
 
-- rollout and group identity;
-- exact actor policy generation;
-- immutable prompt tokens;
-- ordered response tokens;
-- token origin (model or environment);
-- model logprob and actual sampling logprob for every model-generated token;
-- terminal disposition.
+- rollout and group identity
+- exact actor policy generation
+- immutable prompt tokens
+- ordered response tokens
+- token origin (model or environment)
+- model logprob and actual sampling logprob for every model-generated token
+- terminal disposition
 
 Rewards, reference scores, values, and advantages are separate evidence types.
 They do not mutate or extend the trajectory.
@@ -55,13 +55,13 @@ They do not mutate or extend the trajectory.
 Every noninitial policy generation names the exact actor digest of its parent.
 A round may publish only the immediate successor of the generation that
 produced its rollouts. Bounded-staleness policies may admit older evidence only
-through a separate explicit correction contract; they never rewrite lineage.
+through a separate explicit correction contract, and they never rewrite lineage.
 
 ## Compatibility
 
 Rollout/scoring, trainer, and publication contracts share an exact v1 protocol
-version. A transport adapter must still define and qualify its wire codec;
-unknown-field policy and cross-process compatibility remain release gates.
+version. A transport adapter must still define and qualify its wire codec.
+Unknown-field policy and cross-process compatibility remain release gates.
 Unsupported versions or algorithms, stale policy generations, missing
 logprobs, partial score joins, and ambiguous weight updates fail closed.
 
