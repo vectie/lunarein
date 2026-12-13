@@ -12,26 +12,26 @@ versions with typed contracts.
 
 ## Semantics retained
 
-- one visible rollout -> buffer -> train -> weight-update dataflow;
-- token-aligned rollout logprobs and loss eligibility;
-- rollout groups for GRPO-style normalization;
-- frozen reference/reward runtimes;
-- explicit weight versions;
-- rollout-only and train-only replay/debugging;
-- full and eventually delta weight synchronization;
-- deterministic train/rollout alignment gates;
-- synchronous dataflow and explicitly bounded stale-evidence correction.
+- one visible rollout -> buffer -> train -> weight-update dataflow
+- token-aligned rollout logprobs and loss eligibility
+- rollout groups for GRPO-style normalization
+- frozen reference/reward runtimes
+- explicit weight versions
+- rollout-only and train-only replay/debugging
+- full and eventually delta weight synchronization
+- deterministic train/rollout alignment gates
+- synchronous dataflow and explicitly bounded stale-evidence correction
 
 ## Debt deliberately rejected
 
-- a global argument namespace passed into unrelated components;
+- a global argument namespace passed into unrelated components
 - a mutable sample aggregate containing payload, rewards, masks, backend
-  metadata, routing details, speculative metrics, and training state;
-- dynamically loaded Python functions and compatibility return shapes;
-- direct Ray, SGLang, Megatron, and torch types in orchestration code;
-- duplicated synchronous and asynchronous entry loops;
-- backend argument pass-through as a public extension mechanism;
-- implicit dictionaries whose valid keys depend on the selected algorithm.
+  metadata, routing details, speculative metrics, and training state
+- dynamically loaded Python functions and compatibility return shapes
+- direct Ray, SGLang, Megatron, and torch types in orchestration code
+- duplicated synchronous and asynchronous entry loops
+- backend argument pass-through as a public extension mechanism
+- implicit dictionaries whose valid keys depend on the selected algorithm
 
 ## Design translation
 
@@ -43,4 +43,4 @@ SGLang rollout | versioned rollout/scoring protocol, initially served by LunaFlu
 Megatron actor | versioned trainer protocol with one selected adapter
 Ray placement | LunaNexa or operator-owned deployment
 custom import hook | typed external environment/reward protocol
-sync/async scripts | synchronous v1 state machine; async deferred behind gates
+sync/async scripts | synchronous v1 state machine, with async deferred behind gates

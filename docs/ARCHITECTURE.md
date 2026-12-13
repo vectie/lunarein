@@ -52,9 +52,9 @@ backend metadata, observability state, task payloads, and training tensors.
 
 Model logprob and sampling logprob are distinct:
 
-- model logprob is the normalized actor-model probability used by the loss;
+- model logprob is the normalized actor-model probability used by the loss
 - sampling logprob is the probability under the actual temperature/filtering
-  distribution that generated the token.
+  distribution that generated the token
 
 Neither can silently stand in for the other.
 
@@ -62,10 +62,10 @@ Neither can silently stand in for the other.
 
 LunaRein is a caller of opaque runtimes:
 
-- rollout/scoring runtime: initially LunaFlux;
-- reward/environment runtime: task-owned;
-- trainer runtime: one explicitly selected implementation;
-- deployment runtime: LunaNexa or an operator.
+- rollout/scoring runtime: initially LunaFlux
+- reward/environment runtime: task-owned
+- trainer runtime: one explicitly selected implementation
+- deployment runtime: LunaNexa or an operator
 
 The core never imports LunaFlux, LunaNexa, Ray, PyTorch, Megatron, or SGLang.
 Transport, credentials, resource placement, and process lifecycle stay outside
@@ -74,7 +74,7 @@ the deterministic round state machine.
 ## Failure model
 
 - Rollout failure terminates or retries one rollout under explicit policy.
-- Score failure leaves the round incomplete; it cannot publish an update.
+- Score failure leaves the round incomplete and blocks publishing an update.
 - Trainer failure publishes no policy generation.
 - A stale or substituted weight artifact cannot become a successor.
 - `adapters/publication_fs` owns partial-publication cleanup and retry. It

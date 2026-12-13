@@ -14,7 +14,7 @@
 - No runtime-loaded source hooks or import-path plugins.
 - New algorithms add typed evidence or a focused strategy package.
 - New backends add adapters behind an existing protocol or propose a protocol
-  change; backend flags never pass through the core.
+  change. Backend flags never pass through the core.
 - Compatibility shims have an owner, removal condition, and deadline.
 
 ## Correctness
@@ -28,7 +28,7 @@
 ## Concurrency
 
 - Synchronous and bounded stale-replay operation share one state machine.
-- V1 owns one pending optimizer/publication generation; speculative overlap is
+- V1 owns one pending optimizer/publication generation. Speculative overlap is
   prohibited until recoverable publication and aggregate memory gates exist.
 - Cancellation cannot relabel partial evidence as complete.
 - Retry never invents a new rollout or policy identity.
@@ -37,7 +37,7 @@
 
 - Core packages perform no network, filesystem, process, or accelerator work.
 - External resources have explicit owners and deterministic close paths.
-- Steady-state orchestration uses bounded storage; growth requires an explicit
+- Steady-state orchestration uses bounded storage. Growth requires an explicit
   capacity decision and benchmark.
 - Production code performs no runtime compilation or arbitrary code loading.
 
