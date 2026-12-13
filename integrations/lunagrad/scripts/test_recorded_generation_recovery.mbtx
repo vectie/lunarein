@@ -1,0 +1,137 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+async fn count_worker_starts(unit : String) -> Int32 {
+  let log = @shell.Cmd("journalctl", [
+    "--user",
+    "--unit",
+    unit + ".service",
+    "--output=cat",
+    "--no-pager",
+  ]).output()
+  log.check()
+  let mut starts = 0
+  for line in log.stdout().split("\n") {
+    if line.has_prefix("Started ") {
+      starts += 1
+    }
+  }
+  starts
+}
+
+///|
+async fn verify_released_critic_scratch(root : String) -> Unit {
+  let candidate = root + "/candidate"
+  for
+    relative in [
+      "critic-raw/raw-input.f32", "critic-raw/rewards.f32", "critic-raw/failures.f32",
+      "critic-cut/normalized-input.f32", "critic-cut/bootstrap-values.f32", "critic-cut/targets.f32",
+    ] {
+    guard !@fs.exists(candidate + "/" + relative) else {
+      fail("transient critic payload was retained: \{relative}")
+    }
+  }
+  for
+    relative in [
+      "critic-raw/scope.json", "critic-cut/scope.json", "critic/scope.json", "world/checkpoint/state.f32",
+      "actor/checkpoint/state.f32", "critic/checkpoint/state.f32",
+    ] {
+    guard @fs.kind(candidate + "/" + relative, follow_symlink=false) is Regular else {
+      fail("durable learner evidence is missing: \{relative}")
+    }
+  }
+}
+
+///|
+/// Physical test only. Run on a fresh, disposable journal after a single
+/// real worker has completed. The original receipt is retained for audit.
+async fn main {
+  guard @env.args()
+    is [
+      _,
+      adapter,
+      root,
+      unit,
+      lunagrad,
+      executable,
+      artifact,
+      archive,
+      rig,
+      reserve,
+      .. schedule,
+    ] &&
+    schedule.length() <= 3 &&
+    adapter.has_prefix("/") &&
+    root.has_prefix("/") &&
+    unit.has_prefix("lunagrad-banked-recorded-generation-recovery-") else {
+    fail(
+      "usage: test_recorded_generation_recovery ADAPTER DISPOSABLE_JOURNAL UNIT LUNAGRAD EXE ARTIFACT ARCHIVE RIG RESERVE [--release-critic-scratch] [WORLD_PLAN [PREDECESSOR_JOURNAL]]",
+    )
+  }
+  let compact = schedule is ["--release-critic-scratch", _, ..]
+  guard @fs.realpath(root) == root &&
+    (match root.split("/").collect() {
+      [.., leaf, "journal"] =>
+        compact && leaf.has_prefix("lunarein-generation-recovery-compact-")
+      [.., leaf] =>
+        leaf.has_prefix("lunarein-generation-recovery-") ||
+        leaf.has_prefix("lunarein-scheduled-generation-")
+      _ => false
+    }) else {
+    fail("expected a canonical disposable generation journal")
+  }
+  let receipt = root + "/receipt.json"
+  let saved = root + "/receipt-before-recovery.json"
+  let dispatch = root + "/dispatch.json"
+  let marker = root + "/candidate/generation.json"
+  let expected = @fs.read_file(receipt).text()
+  let original_marker = @fs.read_file(marker).text()
+  guard @fs.exists(dispatch) &&
+    !@fs.exists(saved) &&
+    count_worker_starts(unit) == 1 else {
+    fail("expected a fresh completed single-dispatch fixture")
+  }
+  if compact {
+    verify_released_critic_scratch(root)
+  }
+  let args = [
+    "run", "--target", "native", adapter, "--", root, unit, lunagrad, executable,
+    artifact, archive, rig, reserve,
+  ]
+  for argument in schedule {
+    args.push(argument)
+  }
+  @fs.rename(receipt, saved, replace=false)
+  let retry = @shell.Cmd("moon", args).output()
+  retry.check()
+  println(retry.stdout())
+  guard retry.stdout().contains("computed=false") &&
+    retry.stdout().contains("recovered_receipt=true") &&
+    @fs.read_file(receipt).text() == expected &&
+    @fs.read_file(marker).text() == original_marker &&
+    count_worker_starts(unit) == 1 else {
+    fail("completed candidate was not recovered without dispatch")
+  }
+  if compact {
+    verify_released_critic_scratch(root)
+    guard retry.stdout().contains("recorded_generation_released_critic_files=0") else {
+      fail("compact replay was not idempotent")
+    }
+    let preserve = @shell.Cmd(
+      "moon",
+      args.filter(argument => argument != "--release-critic-scratch"),
+    ).output()
+    guard preserve.exit_code() != 0 &&
+      preserve.stderr().contains("recorded generation claim conflict") &&
+      count_worker_starts(unit) == 1 else {
+      fail("critic retention was not bound to the original request")
+    }
+  }
+  println("receipt_recreated=true worker_starts=1")
+}

@@ -1,0 +1,138 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+#derive(FromJson)
+priv struct RecordedWorldReference {
+  schema : String
+  step : Int32
+  windows : Int32
+  horizon : Int32
+}
+
+///|
+#derive(ToJson)
+priv struct RecordedWorldClaim {
+  schema : Int32
+  world_step : Int32
+  logical_windows : Int32
+  executable : String
+  artifact : String
+  fixture : String
+  reference : String
+}
+
+///|
+#derive(FromJson, ToJson)
+priv struct RecordedWorldReceipt {
+  schema : Int32
+  parent_step : Int32
+  verified_step : Int32
+  observation : String
+}
+
+///|
+async fn save_once(root : String, name : String, data : String) -> Unit {
+  @fs.write_file(
+    root + "/" + name, data, create_mode=CreateNew, permission=0o600,
+    sync=Full,
+  )
+  let dir = @fs.open(root, mode=ReadOnly)
+  defer dir.close()
+  dir.sync()
+}
+
+///|
+fn RecordedWorldReceipt::matches(
+  self : RecordedWorldReceipt,
+  claim : RecordedWorldClaim,
+  fp32 : Bool,
+) -> Bool {
+  let route = if fp32 { "logical_world_fp32" } else { "logical_world" }
+  self.schema == 1 && self.parent_step == claim.world_step &&
+  self.verified_step == claim.world_step + 1 &&
+  self.observation.split("\n").any(line => line == route + "_one_clipped_adam=pass") &&
+  self.observation.split("\n").any(line =>
+    line.has_prefix("\{route} windows=\{claim.logical_windows} ") &&
+    line.contains(" step=\{self.verified_step} ")
+  )
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, root, executable, artifact, fixture, reference, .. reserve] &&
+    [root, executable, artifact, fixture, reference].all(p => p.has_prefix("/")) &&
+    @fs.exists(root) && reserve.length() <= 1 else {
+    fail("usage: qualify_recorded_world EXISTING_JOURNAL EXECUTABLE CUDA_ARTIFACT REPLAY REFERENCE [DEVICE_RESERVE_BYTES]")
+  }
+  // This adapter owns only the offline qualification receipt. It never
+  // publishes a robot policy or imports the language-model trainer protocol.
+  let boundary : RecordedWorldReference = @json.from_json(@json.parse(
+    @fs.read_file(reference + "/boundary.json").text(),
+  ))
+  let fp32 = boundary.schema == "supermimic-world-logical-fp32-v1"
+  guard (fp32 || boundary.schema == "supermimic-world-logical-full-v1") &&
+    boundary.windows == 2048 && boundary.horizon == 8 &&
+    boundary.step >= 0 && boundary.step < 2147483647 else {
+    fail("not a full recorded world update")
+  }
+  if reserve is [bytes] {
+    guard fp32 && @string.parse_int64(bytes) >= 0L else {
+      fail("device reserve override requires a banked FP32 reference")
+    }
+  }
+  let claim : RecordedWorldClaim = {
+    schema: 1, world_step: boundary.step, logical_windows: boundary.windows,
+    executable, artifact, fixture, reference,
+  }
+  let serialized = if fp32 {
+    Json({
+      "claim": ToJson::to_json(claim),
+      "mode": Json("banked-fp32"),
+      "device_reserve_arguments": ToJson::to_json(reserve.to_owned()),
+    }).stringify()
+  } else {
+    ToJson::to_json(claim).stringify()
+  }
+  let claim_path = root + "/claim.json"
+  let receipt_path = root + "/receipt.json"
+  let acquired = {
+    save_once(root, "claim.json", serialized)
+    true
+  } catch {
+    err => if @fs.exists(claim_path) { false } else { raise err }
+  }
+  let receipt : RecordedWorldReceipt = if acquired {
+    let args = ["logical-world", artifact, fixture, reference]
+    args.append(reserve)
+    let run = @shell.Cmd(executable, args).output()
+    if run.exit_code() != 0 {
+      println(run.stdout())
+      println(run.stderr())
+      run.check()
+    }
+    let receipt = {
+      schema: 1, parent_step: claim.world_step, verified_step: claim.world_step + 1,
+      observation: run.stdout(),
+    }
+    guard receipt.matches(claim, fp32) else { fail("trainer did not verify its logical update") }
+    save_once(root, "receipt.json", ToJson::to_json(receipt).stringify())
+    receipt
+  } else {
+    guard @fs.read_file(claim_path).text() == serialized else {
+      fail("recorded-world claim conflict")
+    }
+    guard @fs.exists(receipt_path) else { fail("recorded-world dispatch unresolved") }
+    @json.from_json(@json.parse(@fs.read_file(receipt_path).text()))
+  }
+  guard receipt.matches(claim, fp32) else { fail("invalid recorded-world receipt") }
+  println(receipt.observation)
+  println("recorded_world_qualification computed=\{acquired} verified_step=\{receipt.verified_step}")
+}

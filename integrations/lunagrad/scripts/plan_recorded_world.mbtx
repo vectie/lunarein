@@ -1,0 +1,78 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/math",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+#derive(ToJson)
+priv struct WorldDraw {
+  outer : Int32
+  learning_rate : Double
+  rows : Array[Int32]
+}
+
+///|
+#derive(ToJson)
+priv struct WorldPlan {
+  schema : String
+  start_step : Int32
+  first_outer : Int32
+  seed : Int32
+  updates : Array[WorldDraw]
+}
+
+///|
+fn next_row(initial : UInt) -> (UInt, Int32) {
+  let pool = 1920U
+  let limit = 4294967295U / pool * pool
+  for state = initial {
+    let x = state ^ (state << 13)
+    let y = x ^ (x >> 17)
+    let next = y ^ (y << 5)
+    let unbiased = next - 1U
+    if unbiased < limit {
+      break (next, (unbiased % pool).reinterpret_as_int())
+    }
+    continue next
+  }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, output, step, outer, count, seed] && output.has_prefix("/") else {
+    fail("usage: plan_recorded_world NEW_ABSOLUTE_JSON START_STEP FIRST_OUTER OUTER_COUNT SEED")
+  }
+  let start_step = @string.parse_int(step)
+  let first_outer = @string.parse_int(outer)
+  let outer_count = @string.parse_int(count)
+  let seed = @string.parse_int(seed)
+  guard seed > 0 && start_step >= 0 &&
+    first_outer >= 0 && first_outer < 320000 && outer_count > 0 && outer_count <= 10 &&
+    outer_count <= 320000 - first_outer && start_step <= 2147483647 - 10 * outer_count else {
+    fail("recorded world plan geometry out of bounds")
+  }
+  let updates : Array[WorldDraw] = []
+  let mut state = seed.reinterpret_as_uint()
+  for outer in first_outer..<(first_outer + outer_count) {
+    let progress = outer.min(250000).to_double() / 250000.0
+    let learning_rate = 0.0002 * (0.03 + 0.97 * 0.5 * (1.0 + @math.cos(@math.PI * progress)))
+    for _ in 0..<10 {
+      let rows = Array::makei(2048, _ => {
+        let (next, row) = next_row(state)
+        state = next
+        row
+      })
+      updates.push({ outer, learning_rate, rows, })
+    }
+  }
+  let plan : WorldPlan = {
+    schema: "lunarein.supermimic.recorded-world-plan.v1",
+    start_step, first_outer, seed, updates,
+  }
+  @fs.write_file(output, ToJson::to_json(plan).stringify(), create_mode=CreateNew, permission=0o600, sync=Full)
+  println("recorded world plan: \{updates.length()} updates, 2048 windows/update, 128 held out")
+}

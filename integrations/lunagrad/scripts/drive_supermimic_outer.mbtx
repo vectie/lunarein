@@ -1,0 +1,89 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn main {
+  guard @env.args()
+    is [
+      _,
+      moon,
+      controller,
+      source,
+      executable,
+      artifact,
+      archive,
+      rig,
+      reserve,
+      prefix,
+      .. options,
+    ] &&
+    moon.has_prefix("/") &&
+    controller.has_prefix("/") &&
+    prefix.has_prefix("lunagrad-banked-recorded-generation-") else {
+    fail(
+      "usage: drive_supermimic_outer MOON CONTROLLER LUNAGRAD EXECUTABLE ARTIFACT ARCHIVE RIG DEVICE_RESERVE_BYTES UNIT_PREFIX [--release-critic-scratch] JOURNAL WORLD_PLAN [PREDECESSOR_JOURNAL]",
+    )
+  }
+  let (release_scratch, paths) = match options {
+    ["--release-critic-scratch", .. rest] => (true, rest)
+    rest => (false, rest)
+  }
+  guard paths is [journal, plan, .. continuation] &&
+    continuation.length() <= 1 &&
+    journal.has_prefix("/") &&
+    plan.has_prefix("/") else {
+    fail("expected journal and complete capture plan")
+  }
+  let capture = @json.parse(@fs.read_file(plan).text())
+  guard capture
+    is {
+      "schema": "moonrobo.supermimic.materialized-world-plan.v1",
+      "first_outer": phase,
+      "policy_directory": String(policy),
+      ..
+    } &&
+    policy.has_prefix("/") else {
+    fail("live driver requires the complete MoonRobo learner capture")
+  }
+  if capture is { "optimizer_anchor": bound, .. } {
+    guard bound == Json(archive) else {
+      fail("driver archive differs from the collector's optimizer anchor")
+    }
+  }
+  let outer : Int32 = @json.from_json(phase)
+  guard outer >= 0 && outer < 320000 else { fail("invalid capture outer") }
+  let args = [
+    "run",
+    "--target",
+    "native",
+    controller,
+    "--",
+    journal,
+    "\{prefix}-\{outer}",
+    source,
+    executable,
+    artifact,
+    archive,
+    rig,
+    reserve,
+  ]
+  if release_scratch {
+    args.push("--release-critic-scratch")
+  }
+  args.push(plan)
+  for parent in continuation {
+    args.push(parent)
+  }
+  let result = @shell.Cmd(moon, args).output()
+  println(result.stdout())
+  if result.exit_code() != 0 {
+    println(result.stderr())
+  }
+  result.check()
+}

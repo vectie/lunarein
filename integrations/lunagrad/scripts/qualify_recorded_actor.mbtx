@@ -1,0 +1,166 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+#derive(FromJson, ToJson)
+priv struct RecordedActorScope {
+  schema : String
+  first : Int32
+  windows : Int32
+  micro : Int32
+  horizon : Int32
+  actor_step : Int32
+  next_step : Int32
+}
+
+///|
+#derive(ToJson)
+priv struct RecordedActorClaim {
+  schema : Int32
+  reference_scope : RecordedActorScope
+  unit : String
+  lunagrad : String
+  executable : String
+  artifact : String
+  archive : String
+  rig : String
+  reference : String
+  device_reserve : Int64
+}
+
+///|
+#derive(FromJson, ToJson)
+priv struct RecordedActorReceipt {
+  schema : Int32
+  parent_step : Int32
+  verified_step : Int32
+  observation : String
+}
+
+///|
+#derive(FromJson)
+priv struct RecordedActorCheckpoint {
+  format : String
+  step : Int32
+  parameter_count : Int64
+}
+
+///|
+async fn save_once(root : String, name : String, content : String) -> Unit {
+  @fs.write_file(root + "/" + name, content, create_mode=CreateNew, permission=0o600, sync=Full)
+  let directory = @fs.open(root, mode=ReadOnly)
+  defer directory.close()
+  directory.sync()
+}
+
+///|
+async fn read_actor_scope(root : String) -> (RecordedActorScope, String?) {
+  let data = @json.parse(@fs.read_file(root + "/scope.json").text())
+  let parent = match data {
+    { "parent_run": String(path), .. } => {
+      guard path.has_prefix("/") else { fail("recorded actor parent path must be absolute") }
+      Some(path)
+    }
+    { "parent_run": _, .. } => fail("invalid recorded actor parent field")
+    _ => None
+  }
+  (@json.from_json(data), parent)
+}
+
+///|
+async fn verify_checkpoint(root : String, claim : RecordedActorClaim, parent : String?) -> Unit {
+  let (scope, source) = read_actor_scope(root)
+  let expected = claim.reference_scope
+  let meta : RecordedActorCheckpoint = @json.from_json(@json.parse(@fs.read_file(root + "/checkpoint/complete.json").text()))
+  guard scope.schema == "supermimic-trained-actor-native-fp32-replay-v1" && source == parent &&
+    (scope.first, scope.windows, scope.micro, scope.horizon, scope.actor_step, scope.next_step) ==
+    (expected.first, expected.windows, expected.micro, expected.horizon, expected.actor_step, expected.next_step) &&
+    meta.format == "lunagrad.fp32-banks.v1" && meta.step == expected.next_step &&
+    meta.parameter_count == 9116477L else { fail("recorded actor candidate scope or checkpoint differs") }
+  let data = @fs.open(root + "/checkpoint/state.f32", mode=ReadOnly)
+  defer data.close()
+  guard data.size() == meta.parameter_count * 12L else { fail("recorded actor candidate is incomplete") }
+}
+
+///|
+async fn execute(claim : RecordedActorClaim, output : String, parent : String?) -> RecordedActorReceipt {
+  guard !@fs.exists(output) else { fail("recorded actor output already exists") }
+  let scope = claim.reference_scope
+  let invocation = [
+    "run", "--target", "native", claim.lunagrad + "/scripts/spark-banked-memory.mbtx", "--",
+    claim.unit, claim.lunagrad, "8G", claim.executable, "actor-record-fp32", claim.archive,
+    claim.rig, claim.artifact, output, "\{scope.first}", "\{scope.windows}", "\{scope.micro}", "\{claim.device_reserve}",
+  ]
+  if parent is Some(path) { invocation.push(path) }
+  let training = @shell.Cmd("moon", invocation).output()
+  println(training.stdout())
+  if training.exit_code() != 0 { println(training.stderr()) }
+  training.check()
+  verify_checkpoint(output, claim, parent)
+  let gate = @shell.Cmd("moon", [
+    "run", "--target", "native", claim.lunagrad + "/scripts/compare-supermimic-actor-update.mbtx", "--",
+    output, claim.reference, claim.archive,
+  ]).output()
+  if gate.exit_code() != 0 {
+    println(gate.stdout())
+    println(gate.stderr())
+  }
+  gate.check()
+  guard gate.stdout().split("\n").any(line => line == "recorded_actor_update_gate=pass") else {
+    fail("actor comparator did not qualify the candidate")
+  }
+  { schema: 1, parent_step: scope.actor_step, verified_step: scope.next_step, observation: gate.stdout(), }
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, root, unit, lunagrad, executable, artifact, archive, rig, reference, reserve, .. parents] &&
+    [root, lunagrad, executable, artifact, archive, rig, reference].all(p => p.has_prefix("/")) &&
+    unit.has_prefix("lunagrad-banked-recorded-actor-") && @fs.exists(root) && parents.length() <= 1 else {
+    fail("usage: qualify_recorded_actor EXISTING_JOURNAL UNIT LUNAGRAD EXECUTABLE ARTIFACT ARCHIVE RIG FP32_REFERENCE DEVICE_RESERVE_BYTES [PARENT_RUN]")
+  }
+  let device_reserve = @string.parse_int64(reserve)
+  let (scope, parent) = read_actor_scope(reference)
+  guard parent == parents.get(0) else { fail("recorded actor request and reference name different parents") }
+  guard scope.schema == "supermimic-trained-actor-fp32-replay-v1" &&
+    scope.first == 0 && scope.windows == 4096 && scope.micro == 32 && scope.horizon == 32 &&
+    scope.actor_step > 0 && scope.actor_step < 2147483646 && scope.next_step == scope.actor_step + 1 &&
+    device_reserve > 0L else { fail("not a bounded full-size FP32 actor update") }
+  let claim : RecordedActorClaim = {
+    schema: 1, reference_scope: scope, unit, lunagrad, executable, artifact, archive, rig, reference, device_reserve,
+  }
+  let content = match parent {
+    None => ToJson::to_json(claim).stringify()
+    Some(path) => Json({"claim": ToJson::to_json(claim), "parent_run": Json(path)}).stringify()
+  }
+  let claim_path = root + "/claim.json"
+  let receipt_path = root + "/receipt.json"
+  let output = root + "/candidate"
+  let acquired = {
+    save_once(root, "claim.json", content)
+    true
+  } catch {
+    err => if @fs.exists(claim_path) { false } else { raise err }
+  }
+  let receipt : RecordedActorReceipt = if acquired {
+    let receipt = execute(claim, output, parent)
+    save_once(root, "receipt.json", ToJson::to_json(receipt).stringify())
+    receipt
+  } else {
+    guard @fs.read_file(claim_path).text() == content else { fail("recorded actor claim conflict") }
+    guard @fs.exists(receipt_path) else { fail("recorded actor dispatch unresolved") }
+    @json.from_json(@json.parse(@fs.read_file(receipt_path).text()))
+  }
+  guard receipt.schema == 1 && receipt.parent_step == scope.actor_step && receipt.verified_step == scope.next_step &&
+    receipt.observation.split("\n").any(line => line == "recorded_actor_update_gate=pass") else { fail("invalid recorded actor receipt") }
+  verify_checkpoint(output, claim, parent)
+  println(receipt.observation)
+  println("recorded_actor_qualification computed=\{acquired} verified_step=\{receipt.verified_step} published=false")
+}

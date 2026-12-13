@@ -1,0 +1,767 @@
+----
+import {
+  "moonbitlang/async@0.21.3/fs",
+  "moonbitlang/async@0.21.3/os_error",
+  "moonbitlang/async@0.21.3/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+#derive(FromJson, ToJson, Eq)
+priv struct Counters {
+  world : Int32
+  actor : Int32
+  critic : Int32
+}
+
+///|
+#derive(ToJson)
+priv struct GenerationClaim {
+  schema : String
+  parents : Counters
+  unit : String
+  lunagrad : String
+  executable : String
+  artifact : String
+  archive : String
+  rig : String
+  reserve : Int64
+}
+
+///|
+#derive(FromJson)
+priv struct ScheduledDraw {
+  outer : Int32
+  learning_rate : Double
+  rows : Array[Int32]?
+}
+
+///|
+#derive(FromJson)
+priv struct ScheduledWorldPlan {
+  schema : String
+  start_step : Int32
+  first_outer : Int32
+  updates : Array[ScheduledDraw]
+  batch_directory : String?
+  holdout_archive : String?
+  normalizers : Array[Json]?
+  policy_directory : String?
+  optimizer_anchor : String?
+}
+
+///|
+priv struct ScheduledWorld {
+  source : String
+  snapshot : String
+  content : String
+  outer : Int32
+  rate : Double
+  policy_directory : String?
+}
+
+///|
+async fn read_schedule(
+  source : String,
+  snapshot : String,
+  step : Int32,
+  archive : String,
+  successor~ : Bool,
+) -> ScheduledWorld {
+  guard source.has_prefix("/") && source != snapshot && step <= 2147483637 else {
+    fail("invalid recorded generation schedule path or counter")
+  }
+  let content = @fs.read_file(source).text()
+  let plan : ScheduledWorldPlan = @json.from_json(@json.parse(content))
+  let initial = @json.parse(@fs.read_file(archive + "/initial.json").text())
+  if plan.optimizer_anchor is Some(anchor) {
+    guard anchor == archive &&
+      @fs.realpath(archive) == archive &&
+      initial
+      is {
+        "schema": "moonrobo.supermimic.optimizer-anchor.v1",
+        "first_outer": first,
+        ..
+      } &&
+      plan.policy_directory is Some(_) else {
+      fail("optimizer anchor differs from the collector's bound archive")
+    }
+    let first_outer : Int32 = @json.from_json(first)
+    guard (if successor {
+      plan.first_outer > first_outer
+    } else {
+      plan.first_outer == first_outer
+    }) else {
+      fail("optimizer anchor was exported for a different start outer")
+    }
+  } else if initial
+    is { "schema": "moonrobo.supermimic.optimizer-anchor.v1", .. } {
+    fail("collector optimizer anchor requires its bound materialized plan")
+  }
+  let indexed = plan.schema == "lunarein.supermimic.recorded-world-plan.v1" &&
+    plan.batch_directory is None &&
+    plan.holdout_archive is None &&
+    plan.normalizers is None &&
+    plan.policy_directory is None &&
+    plan.optimizer_anchor is None
+  let materialized = plan.schema ==
+    "moonrobo.supermimic.materialized-world-plan.v1" &&
+    plan.batch_directory is Some(path) &&
+    path.has_prefix("/") &&
+    plan.normalizers is Some([_, _]) &&
+    (
+      plan.policy_directory is None ||
+      (plan.policy_directory is Some(root) && root.has_prefix("/"))
+    ) &&
+    (
+      plan.holdout_archive is None ||
+      (plan.holdout_archive is Some(holdout) && holdout.has_prefix("/"))
+    )
+  guard (indexed || materialized) &&
+    plan.start_step == step &&
+    plan.first_outer >= 0 &&
+    plan.first_outer < 320000 &&
+    plan.updates is [first, ..] &&
+    plan.updates.length() == 10 &&
+    first.learning_rate.is_finite() &&
+    first.learning_rate > 0.0 &&
+    plan.updates.all(draw => {
+      draw.outer == plan.first_outer &&
+      draw.learning_rate == first.learning_rate &&
+      (if indexed {
+        draw.rows is Some(rows) &&
+        rows.length() == 2048 &&
+        rows.all(row => row >= 0 && row < 1920)
+      } else {
+        draw.rows is None
+      })
+    }) else {
+    fail(
+      "scheduled recorded generation requires one complete outer at its archive parent",
+    )
+  }
+  {
+    source,
+    snapshot,
+    content,
+    outer: plan.first_outer,
+    policy_directory: plan.policy_directory,
+    rate: first.learning_rate,
+  }
+}
+
+///|
+#derive(FromJson, ToJson, Eq)
+priv struct Receipt {
+  schema : String
+  candidate : String
+  counters : Counters
+}
+
+///|
+priv struct ScheduledPredecessor {
+  journal : String
+  candidate : String
+  counters : Counters
+  outer : Int32
+}
+
+///|
+async fn read_predecessor(
+  journal : String,
+  successor : String,
+) -> ScheduledPredecessor {
+  guard journal.has_prefix("/") && journal != successor else {
+    fail("expected a distinct absolute predecessor journal")
+  }
+  let candidate = journal + "/candidate"
+  let receipt : Receipt = @json.from_json(
+    @json.parse(@fs.read_file(journal + "/receipt.json").text()),
+  )
+  let record = @json.parse(@fs.read_file(candidate + "/generation.json").text())
+  let counters = receipt.counters
+  guard receipt.schema == "lunarein.supermimic.recorded-generation-receipt.v1" &&
+    receipt.candidate == candidate &&
+    counters.world > 0 &&
+    counters.actor > 0 &&
+    counters.critic > 0 &&
+    counters.actor < 2147483646 &&
+    counters.critic <= 2147483627 &&
+    record
+    is {
+      "schema": "supermimic-recorded-native-scheduled-generation-v1",
+      "outer": outer_json,
+      "world_step": world,
+      "actor_step": actor,
+      "critic_step": critic,
+      ..
+    } &&
+    world == Json(counters.world) &&
+    actor == Json(counters.actor) &&
+    critic == Json(counters.critic) else {
+    fail("predecessor receipt and completed generation disagree")
+  }
+  let outer : Int32 = @json.from_json(outer_json)
+  guard outer >= 0 && outer < 319999 else { fail("invalid predecessor outer") }
+  verify_bank(candidate + "/world/checkpoint", counters.world, 8822854L)
+  verify_bank(candidate + "/actor/checkpoint", counters.actor, 9116477L)
+  verify_bank(candidate + "/critic/checkpoint", counters.critic, 267265L)
+  { journal, candidate, counters, outer, }
+}
+
+///|
+#derive(FromJson)
+priv struct AdamState {
+  present : Bool
+  step : String
+}
+
+///|
+fn adam_step(value : Json, slots : Int32) -> Int32 raise {
+  guard value is { "states": records, .. } else { fail("missing Adam states") }
+  let states : Array[AdamState] = @json.from_json(records)
+  guard states.length() == slots &&
+    states is [first, ..] &&
+    first.present &&
+    states.all(s => s.present && s.step == first.step) else {
+    fail("archive must contain synchronized trained optimizer slots")
+  }
+  let step = @string.parse_int(first.step)
+  guard step > 0 && step <= 2147483627 else {
+    fail("invalid trained optimizer counter")
+  }
+  step
+}
+
+///|
+async fn parents(archive : String) -> Counters {
+  let manifest = @json.parse(@fs.read_file(archive + "/initial.json").text())
+  guard manifest is { "optimizer_metadata": Array([world, actor, critic]), .. } else {
+    fail("missing trained archive optimizer metadata")
+  }
+  {
+    world: adam_step(world, 14),
+    actor: adam_step(actor, 20),
+    critic: adam_step(critic, 6),
+  }
+}
+
+///|
+async fn save_once(root : String, name : String, content : String) -> Unit {
+  @fs.write_file(
+    root + "/" + name,
+    content,
+    create_mode=CreateNew,
+    permission=0o600,
+    sync=Full,
+  )
+  let directory = @fs.open(root, mode=ReadOnly)
+  defer directory.close()
+  directory.sync()
+}
+
+///|
+async fn ensure_receipt(root : String, receipt : Receipt) -> Unit {
+  let name = "receipt.json"
+  let path = root + "/" + name
+  if !@fs.exists(path) {
+    save_once(root, name, ToJson::to_json(receipt).stringify()) catch {
+      err => if !@fs.exists(path) { raise err }
+    }
+  }
+  let retained : Receipt = @json.from_json(
+    @json.parse(@fs.read_file(path).text()),
+  )
+  guard retained == receipt else { fail("retained generation receipt changed") }
+  // A competing controller may have created the receipt just before its
+  // sync. Do not acknowledge the existing receipt until its file and
+  // directory are durable from this controller as well.
+  let file = @fs.open(path, mode=ReadOnly)
+  defer file.close()
+  file.sync()
+  let directory = @fs.open(root, mode=ReadOnly)
+  defer directory.close()
+  directory.sync()
+}
+
+///|
+/// Only the six worker-owned intermediates expire. Scope records and banks
+/// remain inputs to receipt recovery and to the next optimizer generation.
+async fn release_critic_scratch(output : String) -> Int32 {
+  let stages = [
+    (output + "/critic-raw", ["raw-input.f32", "rewards.f32", "failures.f32"]),
+    (
+      output + "/critic-cut",
+      ["normalized-input.f32", "bootstrap-values.f32", "targets.f32"],
+    ),
+  ]
+  guard @fs.realpath(output) == output &&
+    @fs.kind(output, follow_symlink=false) is Directory else {
+    fail("critic scratch must belong to the claimed candidate directory")
+  }
+  for (directory, files) in stages {
+    guard @fs.kind(directory, follow_symlink=false) is Directory else {
+      fail("critic scratch stage is not a real directory")
+    }
+    for name in files {
+      let kind = Some(@fs.kind(directory + "/" + name, follow_symlink=false)) catch {
+        @os_error.OSError(_) as err if err.is_ENOENT() => None
+        err => raise err
+      }
+      guard kind is (None | Some(Regular)) else {
+        fail("refusing to release a non-regular critic scratch entry")
+      }
+    }
+  }
+  for (directory, files) in stages; released = 0 {
+    let mut removed = 0
+    for name in files {
+      let success = try {
+        @fs.remove(directory + "/" + name)
+        true
+      } catch {
+        @os_error.OSError(_) as err if err.is_ENOENT() => false
+        err => raise err
+      }
+      if success {
+        removed += 1
+      }
+    }
+    let handle = @fs.open(directory, mode=ReadOnly)
+    defer handle.close()
+    handle.sync()
+    continue released + removed
+  } nobreak {
+    released
+  }
+}
+
+///|
+async fn verify_bank(root : String, step : Int32, elements : Int64) -> Unit {
+  let marker = @json.parse(@fs.read_file(root + "/complete.json").text())
+  guard marker
+    is {
+      "format": "lunagrad.fp32-banks.v1",
+      "step": saved_step,
+      "parameter_count": saved_count,
+      ..
+    } else {
+    fail("missing complete bank metadata")
+  }
+  let st : Int32 = @json.from_json(saved_step)
+  let n : Int64 = @json.from_json(saved_count)
+  let data = @fs.open(root + "/state.f32", mode=ReadOnly)
+  defer data.close()
+  guard st == step && n == elements && data.size() == n * 12L else {
+    fail("recorded candidate bank is incomplete or from another version")
+  }
+}
+
+///|
+async fn verify_world_trace(
+  root : String,
+  parent : Int32,
+  plan : ScheduledWorld,
+) -> Unit {
+  let rows = @fs.read_file(root + "/world/trace.jsonl")
+    .text()
+    .split("\n")
+    .filter(line => line != "")
+    .collect()
+  guard rows.length() == 11 else { fail("incomplete scheduled world trace") }
+  for i, row in rows {
+    let record = @json.parse(row.to_owned())
+    guard record is { "step": step, .. } && step == Json(parent + i) else {
+      fail("scheduled world trace disagrees with optimizer counters")
+    }
+    if i > 0 {
+      guard record is { "outer": outer, "learning_rate": rate, .. } &&
+        outer == Json(plan.outer) &&
+        rate == Json(plan.rate) else {
+        fail("world update did not use the scheduled outer rate")
+      }
+    }
+  }
+}
+
+///|
+async fn verify_generation(
+  output : String,
+  claim : GenerationClaim,
+  schedule : ScheduledWorld?,
+  predecessor : ScheduledPredecessor?,
+) -> Receipt {
+  let record = @json.parse(@fs.read_file(output + "/generation.json").text())
+  let world = output + "/world/checkpoint"
+  let raw = output + "/critic-raw"
+  let cut = output + "/critic-cut"
+  let world_updates = if schedule is Some(_) { 10 } else { 1 }
+  let steps : Counters = {
+    world: claim.parents.world + world_updates,
+    actor: claim.parents.actor + 1,
+    critic: claim.parents.critic + 20,
+  }
+  guard record
+    is {
+      "schema": String(schema),
+      "archive": String(archive),
+      "world_source": String(world_path),
+      "raw_source": String(raw_path),
+      "cut": String(cut_path),
+      "world_step": saved_world,
+      "actor_step": saved_actor,
+      "critic_step": saved_critic,
+      ..
+    } &&
+    archive == claim.archive &&
+    world_path == world &&
+    raw_path == raw &&
+    cut_path == cut &&
+    saved_world == Json(steps.world) &&
+    saved_actor == Json(steps.actor) &&
+    saved_critic == Json(steps.critic) else {
+    fail("recorded generation handoff differs from the claim")
+  }
+  match schedule {
+    None => {
+      guard schema == "supermimic-recorded-native-generation-v1" else {
+        fail("unexpected generation kind")
+      }
+    }
+    Some(plan) => {
+      guard schema == "supermimic-recorded-native-scheduled-generation-v1" &&
+        record
+        is {
+          "schedule": String(path),
+          "outer": outer,
+          "world_updates": count,
+          "learning_rate": rate,
+          ..
+        } &&
+        path == plan.snapshot &&
+        outer == Json(plan.outer) &&
+        count == Json(world_updates) &&
+        rate == Json(plan.rate) &&
+        @fs.read_file(path).text() == plan.content else {
+        fail("committed generation does not match the ordered world plan")
+      }
+      let actor = @json.parse(
+        @fs.read_file(output + "/actor/scope.json").text(),
+      )
+      guard actor is { "learning_rate": actor_rate, .. } && actor_rate == rate else {
+        fail("actor did not use the scheduled outer rate")
+      }
+      if plan.policy_directory is Some(policy) {
+        let observed = [record, actor]
+        for stage in [raw, output + "/critic"] {
+          observed.push(
+            @json.parse(@fs.read_file(stage + "/scope.json").text()),
+          )
+        }
+        guard observed.all(scope => {
+          scope is { "policy_batch_source": String(root), .. } && root == policy
+        }) else {
+          fail(
+            "materialized actor and critic did not use the planned policy batch",
+          )
+        }
+      }
+      verify_world_trace(output, claim.parents.world, plan)
+    }
+  }
+  verify_bank(world, steps.world, 8822854L)
+  verify_bank(output + "/actor/checkpoint", steps.actor, 9116477L)
+  verify_bank(output + "/critic/checkpoint", steps.critic, 267265L)
+  for root in [output + "/actor", raw, cut] {
+    let scope = @json.parse(@fs.read_file(root + "/scope.json").text())
+    guard scope
+      is {
+        "world_source": String(path),
+        "world_step": version,
+        "archive": String(archive),
+        ..
+      } &&
+      path == world &&
+      version == Json(steps.world) &&
+      archive == claim.archive else {
+      fail("recorded forward path did not bind the committed world version")
+    }
+  }
+  let fit = @json.parse(@fs.read_file(output + "/critic/scope.json").text())
+  guard fit is { "cut": String(path), "trace": Array(trace), .. } &&
+    path == cut &&
+    trace.length() == 20 else {
+    fail("recorded critic fit did not use the committed rollout cut")
+  }
+  if schedule is Some(plan) {
+    guard fit is { "learning_rate": rate, .. } && rate == Json(plan.rate) else {
+      fail("critic did not use the scheduled outer rate")
+    }
+  }
+  if predecessor is Some(parent) {
+    guard record is { "generation_parent": String(path), .. } &&
+      path == parent.candidate &&
+      fit
+      is {
+        "generation_parent": String(fit_parent),
+        "start_step": critic_start,
+        ..
+      } &&
+      fit_parent == path &&
+      critic_start == Json(parent.counters.critic) else {
+      fail("successor fit did not restore its predecessor critic")
+    }
+    let actor = @json.parse(@fs.read_file(output + "/actor/scope.json").text())
+    guard actor
+      is {
+        "generation_parent": String(actor_parent),
+        "actor_step": actor_start,
+        "frozen_critic_step": frozen,
+        ..
+      } &&
+      actor_parent == path &&
+      actor_start == Json(parent.counters.actor) &&
+      frozen == Json(parent.counters.critic) else {
+      fail("successor actor did not use its predecessor banks")
+    }
+    for scope_root in [raw, cut] {
+      let scope = @json.parse(@fs.read_file(scope_root + "/scope.json").text())
+      guard scope
+        is { "generation_parent": String(source), "actor_step": start, .. } &&
+        source == path &&
+        start == Json(parent.counters.actor) else {
+        fail("successor critic trajectories did not use the pre-update actor")
+      }
+    }
+  }
+  {
+    schema: "lunarein.supermimic.recorded-generation-receipt.v1",
+    candidate: output,
+    counters: steps,
+  }
+}
+
+///|
+async fn main {
+  guard @env.args()
+    is [
+      _,
+      root,
+      unit,
+      lunagrad,
+      executable,
+      artifact,
+      archive,
+      rig,
+      reserve,
+      .. options,
+    ] &&
+    [root, lunagrad, executable, artifact, archive, rig].all(p => {
+      p.has_prefix("/")
+    }) &&
+    unit.has_prefix("lunagrad-banked-recorded-generation-") &&
+    @fs.exists(root) else {
+    fail(
+      "usage: record_supermimic_generation JOURNAL UNIT LUNAGRAD EXECUTABLE ARTIFACT ARCHIVE RIG DEVICE_RESERVE_BYTES [--release-critic-scratch] [WORLD_PLAN [PREDECESSOR_JOURNAL]]",
+    )
+  }
+  let (release_scratch, schedule_args) = match options {
+    ["--release-critic-scratch", .. args] => (true, args)
+    args => (false, args)
+  }
+  guard schedule_args.length() <= 2 else {
+    fail("unexpected schedule arguments")
+  }
+  if release_scratch {
+    guard root != "/" &&
+      @fs.realpath(root) == root &&
+      @fs.kind(root, follow_symlink=false) is Directory else {
+      fail("critic scratch release requires a canonical run journal")
+    }
+  }
+  let reserve = @string.parse_int64(reserve)
+  guard reserve > 0L else { fail("invalid device reserve") }
+  let predecessor = match schedule_args {
+    [_, previous] => Some(read_predecessor(previous, root))
+    _ => None
+  }
+  let claim : GenerationClaim = {
+    schema: "lunarein.supermimic.recorded-generation.v1",
+    parents: match predecessor {
+      None => parents(archive)
+      Some(parent) => parent.counters
+    },
+    unit,
+    lunagrad,
+    executable,
+    artifact,
+    archive,
+    rig,
+    reserve,
+  }
+  let schedule = match schedule_args {
+    [source, ..] =>
+      Some(
+        read_schedule(
+          source,
+          root + "/world-plan.json",
+          claim.parents.world,
+          archive,
+          successor=predecessor is Some(_),
+        ),
+      )
+    _ => {
+      let initial = @json.parse(@fs.read_file(archive + "/initial.json").text())
+      guard !(initial
+        is { "schema": "moonrobo.supermimic.optimizer-anchor.v1", .. }) else {
+        fail("collector optimizer anchor requires its bound materialized plan")
+      }
+      None
+    }
+  }
+  if release_scratch {
+    guard schedule is Some(plan) && plan.policy_directory is Some(_) else {
+      fail(
+        "only a complete materialized learner capture may release critic scratch",
+      )
+    }
+  }
+  if predecessor is Some(parent) {
+    guard schedule is Some(plan) && plan.outer == parent.outer + 1 else {
+      fail("successor must use the next scheduled outer")
+    }
+  }
+  let legacy = ToJson::to_json(claim)
+  let content = match schedule {
+    None => legacy.stringify()
+    Some(plan) => {
+      let request : Map[String, Json] = {
+        "schema": Json("lunarein.supermimic.recorded-scheduled-generation.v1"),
+        "request": legacy,
+        "world_plan_source": Json(plan.source),
+        "world_plan_content": Json(plan.content),
+      }
+      if predecessor is Some(parent) {
+        request["predecessor_journal"] = Json(parent.journal)
+      }
+      if release_scratch {
+        request["release_critic_scratch"] = Json(true)
+      }
+      Json(request).stringify()
+    }
+  }
+  let transition = Json({ "journal": Json(root), "claim": Json(content) }).stringify()
+  let output = root + "/candidate"
+  let claimed = root + "/claim.json"
+  let dispatched = root + "/dispatch.json"
+  let recorded = root + "/receipt.json"
+  let acquired = try {
+    save_once(root, "claim.json", content)
+    true
+  } catch {
+    err => if @fs.exists(claimed) { false } else { raise err }
+  }
+  if acquired {
+    guard !@fs.exists(output) else {
+      fail("candidate already existed before dispatch")
+    }
+    if schedule is Some(plan) {
+      save_once(root, "world-plan.json", plan.content)
+    }
+    if predecessor is Some(parent) {
+      save_once(parent.journal, "successor.json", transition) catch {
+        err =>
+          if @fs.exists(parent.journal + "/successor.json") {
+            fail("predecessor already has a claimed successor")
+          } else {
+            raise err
+          }
+      }
+    }
+    // An already existing candidate must not become recoverable just
+    // because a fresh claim was written. Only this claim owner can
+    // authorize a dispatch into the previously empty target.
+    save_once(root, "dispatch.json", content)
+    let mode = if schedule is Some(_) {
+      "replay-generation-scheduled-fp32"
+    } else {
+      "replay-generation-fp32"
+    }
+    let args = [
+      "run",
+      "--target",
+      "native",
+      lunagrad + "/scripts/spark-banked-memory.mbtx",
+      "--",
+      unit,
+      lunagrad,
+      "8G",
+      executable,
+      mode,
+      archive,
+      rig,
+      artifact,
+      output,
+      "\{reserve}",
+    ]
+    if schedule is Some(plan) {
+      args.push(plan.snapshot)
+    }
+    if predecessor is Some(parent) {
+      args.push(parent.candidate)
+    }
+    let cmd = @shell.Cmd("moon", args)
+    let result = cmd.output()
+    println(result.stdout())
+    if result.exit_code() != 0 {
+      println(result.stderr())
+    }
+    result.check()
+  } else {
+    guard @fs.read_file(claimed).text() == content else {
+      fail("recorded generation claim conflict")
+    }
+    if predecessor is Some(parent) {
+      guard @fs.read_file(parent.journal + "/successor.json").text() ==
+        transition else {
+        fail("successor claim is not bound to its predecessor")
+      }
+    }
+    if !@fs.exists(recorded) {
+      guard @fs.exists(dispatched) &&
+        @fs.read_file(dispatched).text() == content &&
+        @fs.exists(output + "/generation.json") else {
+        fail("recorded generation dispatch unresolved; refusing redispatch")
+      }
+    }
+  }
+  let receipt = verify_generation(output, claim, schedule, predecessor)
+  let recovered = !acquired && !@fs.exists(recorded)
+  if recovered {
+    // The worker writes this marker last. If it disappeared before its
+    // final sync, a successful recovery makes the verified marker durable.
+    let marker = @fs.open(output + "/generation.json", mode=ReadOnly)
+    defer marker.close()
+    marker.sync()
+    let candidate = @fs.open(output, mode=ReadOnly)
+    defer candidate.close()
+    candidate.sync()
+  }
+  ensure_receipt(root, receipt)
+  if release_scratch {
+    guard @fs.read_file(dispatched).text() == content else {
+      fail(
+        "critic scratch release requires its original dispatch authorization",
+      )
+    }
+    println(
+      "recorded_generation_released_critic_files=\{release_critic_scratch(output)}",
+    )
+  }
+  println(
+    "recorded_generation computed=\{acquired} world=\{receipt.counters.world} actor=\{receipt.counters.actor} critic=\{receipt.counters.critic} qualified=false published=false recovered_receipt=\{recovered}",
+  )
+}
