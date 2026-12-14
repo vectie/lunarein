@@ -71,6 +71,8 @@ The optional [LunaGrad adapter](integrations/lunagrad/README.mbt.md) exercises
 one masked policy update and filesystem publication across process restarts.
 It is a separate module, not a dependency of the core.
 
+The [MoonTown importer](adapters/moontown/README.md) validates reviewed research evidence and prepares inputs for fresh sampling. It never admits teacher responses as policy trajectories.
+
 The repository does not yet claim full physical production readiness. A
 qualified LunaFlux numerical adapter, one selected trainer adapter, transport
 qualification, in-flight orchestration recovery, operational commands, and

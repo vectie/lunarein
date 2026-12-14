@@ -1,5 +1,9 @@
 # LunaRein engineering handoff
 
+## 2026-12-15 · MoonTown research prompts
+
+The [research importer](../../adapters/moontown/README.md) uses the native SHA-256 implementation and typed evidence joins. Keep teacher observations outside policy generations. Missing checks have no method field. The signed difference is measured in case counts, and a baseline is comparable only within a participant and a batch size.
+
 This note collects the repository entry points, verification commands, and recurring guardrails for day-to-day work on `vectie/lunarein`.
 
 ## Repository entry points

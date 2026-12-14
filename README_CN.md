@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[MoonTown 研究数据导入器](adapters/moontown/README.md) 核对已审查的实验凭据，提取供新策略独立采样的问题。
+
 **LunaRein** 是基于 MoonBit 原生构建的语言模型强化学习控制平面，名称由 `Luna` 和 `Rein` 组合而成。
 
 它沿用了 SLIME 验证过的核心数据流（采样生成、行为 logprob 记录、奖励计算、优势估计、训练更新以及策略权重同步），并围绕清晰的归属划分和带版本约束的契约重新设计。
