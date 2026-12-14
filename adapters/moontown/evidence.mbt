@@ -157,7 +157,10 @@ fn check_finding(finding : Finding, examples : Array[Example]) -> Unit raise {
 }
 
 ///|
-fn prepare(data : Bytes, approved : String) -> (String, Json) raise {
+fn prepare(
+  data : Bytes,
+  approved : String,
+) -> (String, Json, ResearchArchive) raise {
   guard @publication_fs.sha256_bytes(data) ==
     @identity.Sha256Digest::parse(approved) else {
     fail("Archive digest mismatch")
@@ -263,5 +266,6 @@ fn prepare(data : Bytes, approved : String) -> (String, Json) raise {
       "replications": archive.conclusions.length() - reward,
       "policy_rollouts": 0,
     },
+    archive,
   )
 }

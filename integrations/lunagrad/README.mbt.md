@@ -286,3 +286,20 @@ with `computed=false recovered_receipt=true`, and the worker journal still
 contained exactly one start. The older already-complete journal also
 replayed without redispatch. These tests do not qualify or publish a robot
 policy and do not exercise recovery of an interrupted optimizer.
+
+## Research feedback diagnostic
+
+Build `cmd/trace_probe` on the validation hosts with this module's sibling workspace. Use independent archives processed by the [MoonTown importer](../../adapters/moontown/README.md). The local CPU reference fits two separate two-class linear predictors. Neither predictor issues rollouts, modifies an actor nor publishes a candidate. Archives with only one class skip that predictor. This distinction matters when every method check is correct.
+
+```sh
+moon test cmd/trace_probe --target native -j 1
+moon build cmd/trace_probe --target native -j 1
+probe=./_build/native/debug/build/vectie/lunarein_lunagrad/cmd/trace_probe/trace_probe.exe
+"$probe" fit "$TRAIN" "$TRAIN_SHA" "$NEW_CHECKPOINT"
+# Transfer only the frozen checkpoint and retain its printed digest independently.
+"$probe" evaluate "$TEST" "$TEST_SHA" "$CHECKPOINT" "$CHECKPOINT_SHA"
+```
+
+Each predictor starts at probability 0.5. Train 24 full-batch SGD steps at 0.25 with cross-entropy. Compare mean squared probability error (Brier, lower is better) with the initial 0.25. The loader rejects the original training archive or panel even when reserialized. Check dates and subjects separately since different panels can cover the same observations.
+
+On 2026-12-15 a Phase 8.5 training archive had 6 rewarded groups among 11. Its discovery error fell to 0.232627. Two later MoonFish panels had 0/7 and 1/6, with errors of 0.269584 and 0.284310. No method updates were possible with 0/8 training regressions. Do not promote these diagnostic weights or interpret them as a language-model comparison.

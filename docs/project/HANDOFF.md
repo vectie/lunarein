@@ -38,3 +38,8 @@ Inspect `.mbti` diffs after `moon info` to confirm public interface changes are 
 - Keep model logprobs and actual sampling logprobs separate. Never substitute one for the other or derive loss masks from caller-supplied parallel arrays.
 - V1 serializes optimizer and publication generations with at most one pending generation. Concurrent speculative generations, cross-process transport qualification, in-flight orchestration recovery, and operational CLI commands remain open release gates tracked in [PLAN.md](../PLAN.md).
 - For the optional LunaGrad pilot, keep its journal directory dedicated and durable across restarts. Never clear `claim.json` to force a retry after an interrupted step.
+
+## 2026-12-15 · MoonTown diagnostic
+
+- `adapters/moontown --probe` exports pooled numeric features. Ignoring repeated proposals at export prevents an agreed result from multiplying its training weight. Exclude baseline-free checks and skip single-class updates. These files cannot supply token evidence.
+- Test the optional `integrations/lunagrad/cmd/trace_probe` module separately. A core test pass does not exercise the LunaGrad optimizer. Reuse the same frozen checkpoint and ensure the evaluation panel represents independent evidence before claiming transfer.

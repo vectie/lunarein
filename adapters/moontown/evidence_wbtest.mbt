@@ -13,6 +13,7 @@ fn fixture_example(id : String, basis : String, answer : String) -> Example {
     "metric": "2",
     "pairs": "16",
     "reasoning": "teacher-only",
+    "target_pp": "10",
   }
   {
     id,
@@ -56,6 +57,10 @@ test "a previously correct signed reading is required for method loss" {
   let last = { ..fixture_example("c", "b", "-7"), check: Some(c), }
   validate_check(second, prior[:1])
   validate_check(last, prior[:])
+  let probe = probe_inputs([first, second, last], [], "source", "panel")
+  assert_true(
+    probe is { "checks": 2, "regressions": [{ "event": true, .. }], .. },
+  )
   let foreign = { ..last, participant: fixture_digest("foreign"), }
   assert_true(
     (Some(validate_check(foreign, prior[:])) catch { _ => None }) is None,
@@ -80,6 +85,24 @@ test "one pooled conclusion includes every replication" {
     delta: 14,
   }
   check_finding(finding, rows)
+  let probe = probe_inputs(rows, [finding], "input", "panel")
+  assert_true(
+    probe
+    is {
+      "discoveries": [{ "event": true, .. }],
+      "checks": 0,
+      "regressions": [],
+      ..
+    },
+  )
+  assert_false(probe.stringify().contains("teacher-only"))
+  let replay = probe_inputs(
+    rows,
+    [{ ..finding, replication: true, }],
+    "input",
+    "panel",
+  )
+  assert_true(replay is { "discoveries": [], .. })
   let omitted = { ..finding, evidence: ["a"], }
   assert_true((Some(check_finding(omitted, rows)) catch { _ => None }) is None)
 }
@@ -115,7 +138,7 @@ test "import pins archive bytes and separates the teacher answer from fresh prom
   }
   let bytes = archive([example])
   let hash = @publication_fs.sha256_bytes(bytes).as_string()
-  let (lines, summary) = prepare(bytes, hash)
+  let (lines, summary, _) = prepare(bytes, hash)
   assert_true(lines.contains(e.prompt))
   assert_false(
     lines.contains("teacher-only") || lines.contains(e.trace.request_sha256),
